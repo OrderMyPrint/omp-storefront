@@ -1,6 +1,6 @@
 .header {
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--omp-header-collapse, 0px));
   z-index: 20;
   background: var(--omp-color-bg-surface);
   transition: box-shadow var(--omp-duration-standard) ease;
@@ -263,6 +263,12 @@
 
 /* Mobile: Figma "Header / Mobile" */
 @media (max-width: 767px) {
+  /* Phones: the header scrolls away with the page. */
+  .header {
+    position: relative;
+    top: auto;
+  }
+
   .utilityBar,
   .categoryNav,
   .hideMobile {

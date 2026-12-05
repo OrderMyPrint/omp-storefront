@@ -3,8 +3,9 @@
 import { useEffect } from "react";
 
 /**
- * Keeps the header's main row in view while scrolling (the announcement and help bar scroll away)
- * and marks the header once the page has scrolled, so it can show a light shadow.
+ * On tablet and desktop, keeps the header's main row in view while scrolling (the announcement and
+ * help bar scroll away) and marks the header once the page has scrolled, so it can show a light shadow.
+ * On phones the header scrolls away with the page.
  * Also publishes the visible header height as --omp-header-height for other sticky panels.
  */
 export function HeaderScroll() {
@@ -19,8 +20,10 @@ export function HeaderScroll() {
       header.querySelectorAll<HTMLElement>("[data-header-collapse]").forEach((part) => {
         collapse += part.offsetHeight;
       });
-      header.style.top = `${-collapse}px`;
-      root.style.setProperty("--omp-header-height", `${header.offsetHeight - collapse}px`);
+      header.style.setProperty("--omp-header-collapse", `${collapse}px`);
+      // On phones the header scrolls away with the page, so nothing needs to clear it.
+      const sticky = getComputedStyle(header).position === "sticky";
+      root.style.setProperty("--omp-header-height", sticky ? `${header.offsetHeight - collapse}px` : "0px");
       onScroll();
     };
     const onScroll = () => {
