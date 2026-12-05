@@ -50,8 +50,19 @@
 }
 
 @media (max-width: 767px) {
+  /* Phones: one swipeable row of icons with short labels. */
   .list {
-    grid-template-columns: 1fr;
-    gap: var(--omp-space-md);
+    margin-inline: 0;
+    padding-block: var(--omp-space-md);
+  }
+
+  .list .item {
+    flex: 0 0 auto;
+    gap: var(--omp-space-xs);
+  }
+
+  .icon {
+    width: 36px;
+    height: 36px;
   }
 }

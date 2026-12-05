@@ -83,8 +83,12 @@
     display: none;
   }
 
+  .section {
+    gap: var(--omp-space-lg);
+  }
+
   .track {
-    grid-auto-columns: 78%;
-    gap: var(--omp-space-md);
+    grid-auto-columns: 62%;
+    gap: var(--omp-space-sm);
   }
 }

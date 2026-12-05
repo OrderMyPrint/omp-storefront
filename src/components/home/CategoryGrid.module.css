@@ -22,8 +22,13 @@
     padding-block: var(--omp-space-2xl);
   }
 
+  .section {
+    gap: var(--omp-space-lg);
+  }
+
+  /* Phones: two-column picture tiles, names only. */
   .grid {
-    grid-template-columns: 1fr;
-    gap: var(--omp-space-md);
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--omp-space-sm);
   }
 }

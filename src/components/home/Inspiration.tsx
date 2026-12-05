@@ -41,10 +41,10 @@ export function Inspiration({ block = fallback }: { block?: GalleryBlock }) {
           title={block.heading}
           lead={block.lead}
         />
-        <ul className={styles.grid}>
+        <ul className={`${styles.grid} omp-swipe-phone`}>
           {block.images.map((item) => (
             <li key={item.image.url} className={styles.item}>
-              <Image src={item.image.url} alt={item.image.alt} fill sizes="(max-width: 767px) 100vw, 411px" />
+              <Image src={item.image.url} alt={item.image.alt} fill sizes="(max-width: 767px) 75vw, 411px" />
             </li>
           ))}
         </ul>

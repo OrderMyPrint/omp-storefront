@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: Params) {
               sizes="(max-width: 1199px) 100vw, 600px"
             />
           </div>
-          <div className={styles.specs}>
+          <div className={`${styles.specs} omp-hide-phone`}>
             <h2 className="t-h5">Key specs</h2>
             <dl>
               {product.specs.map(([label, value]) => (
@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: Params) {
           <header className={styles.head}>
             <p className={`t-overline ${styles.overline}`}>{category}</p>
             <h1 className={`t-h1 ${styles.title}`}>{product.name}</h1>
-            <p className="t-body-l">{product.lead}</p>
+            <p className="t-body-l omp-hide-phone">{product.lead}</p>
             <div className={styles.chips}>
               <span className={`t-body-xs ${styles.chip}`}>
                 <Clock size={16} aria-hidden="true" /> Ready to ship in {product.turnaround} working days

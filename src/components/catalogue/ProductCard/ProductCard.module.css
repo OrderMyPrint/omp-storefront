@@ -74,3 +74,17 @@
   z-index: 1;
   margin-top: var(--omp-space-xs);
 }
+
+/* Phones: photo, name and "From" price only; the whole card is the link. */
+@media (max-width: 767px) {
+  .body {
+    gap: var(--omp-space-2xs);
+    padding: var(--omp-space-sm);
+  }
+
+  .category,
+  .summary,
+  .cta {
+    display: none;
+  }
+}

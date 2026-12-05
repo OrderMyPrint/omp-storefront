@@ -27,7 +27,7 @@ const fallback: FaqListBlock = {
 /** Figma SF-HOME-01 · FAQ teaser — questions marked “Show on homepage” in the admin FAQ. */
 export function FaqTeaser({ block = fallback }: { block?: FaqListBlock }) {
   return (
-    <section className={styles.band} aria-labelledby={`${block.id}-title`}>
+    <section className={`${styles.band} omp-hide-phone`} aria-labelledby={`${block.id}-title`}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.intro}>
           <SectionHeading id={`${block.id}-title`} overline={block.overline ?? ""} title={block.heading} />

@@ -74,7 +74,44 @@
     padding-block: var(--omp-space-2xl);
   }
 
+  .copy {
+    gap: var(--omp-space-md);
+  }
+
   .photo {
-    height: 240px;
+    height: 180px;
+  }
+
+  /* Phones: four numbered steps in one row, titles only. */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--omp-space-xs);
+  }
+
+  .step {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--omp-space-2xs);
+    padding-block: 0;
+    border-bottom: 0;
+    text-align: center;
+  }
+
+  .number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--omp-radius-full);
+    background: var(--omp-color-bg-accent-subtle);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .stepText h3 {
+    font-size: 12px;
+    line-height: 16px;
   }
 }

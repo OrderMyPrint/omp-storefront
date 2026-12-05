@@ -192,3 +192,30 @@ button {
     display: none;
   }
 }
+
+/* Phones: keep pages short and visual (docs/approvals/mobile-simplification-approval.md). */
+@media (max-width: 767px) {
+  .omp-hide-phone {
+    display: none !important;
+  }
+  /* A horizontal row of cards the visitor swipes through. */
+  .omp-swipe-phone {
+    display: flex !important;
+    grid-template-columns: none !important;
+    gap: var(--omp-space-md);
+    margin-inline: calc(-1 * var(--omp-gutter));
+    padding-inline: var(--omp-gutter);
+    padding-bottom: var(--omp-space-xs);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--omp-gutter);
+    scrollbar-width: none;
+  }
+  .omp-swipe-phone::-webkit-scrollbar {
+    display: none;
+  }
+  .omp-swipe-phone > * {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
+  }
+}

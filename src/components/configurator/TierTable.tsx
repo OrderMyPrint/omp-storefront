@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { Product } from "@/data/catalogue";
 import { cx } from "@/lib/cx";
 import { formatINR, formatQuantity } from "@/lib/format";
@@ -14,9 +16,20 @@ export function TierTable({ product, quantity, quoteFrom }: { product: Product; 
   const active = quantity >= tiers[0].quantity && quantity < quoteFrom ? tierFor(tiers, quantity) : undefined;
   const base = tiers[0].unitPrice;
   const per = product.unitNoun.one;
+  // Phones show the table folded behind a button; wider screens always show it.
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className={styles.tierWrap}>
+    <div className={cx(styles.tierWrap, !open && styles.tierFolded)}>
+      <button
+        type="button"
+        className={cx("t-label-m", styles.tierToggle)}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        Prices by quantity
+        <ChevronDown size={18} aria-hidden="true" />
+      </button>
       <table className={styles.tierTable}>
         <caption className="visually-hidden">Price per {per} by quantity, excluding GST</caption>
         <thead>

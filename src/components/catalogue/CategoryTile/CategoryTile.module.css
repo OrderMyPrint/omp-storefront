@@ -53,3 +53,18 @@
 .tile:hover .arrow {
   transform: translateX(4px);
 }
+
+@media (max-width: 767px) {
+  .media {
+    height: 112px;
+  }
+
+  .body {
+    padding: var(--omp-space-sm);
+  }
+
+  .summary,
+  .arrow {
+    display: none;
+  }
+}

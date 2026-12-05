@@ -23,7 +23,7 @@ export function SectionHeading({ overline, title, lead, tone = "default", id, cl
         {title}
       </h2>
       {lead ? (
-        <p className={cx("t-body-l", styles.lead)} data-edit-field="lead">
+        <p className={cx("t-body-l", styles.lead, "omp-hide-phone")} data-edit-field="lead">
           {lead}
         </p>
       ) : null}

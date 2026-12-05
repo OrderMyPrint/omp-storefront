@@ -22,7 +22,7 @@ const fallback: AssuranceBlock["items"] = [
 export function AssuranceStrip({ items = fallback }: { items?: AssuranceBlock["items"] }) {
   return (
     <section className={styles.strip} aria-label="Why order with us">
-      <ul className={`container ${styles.list}`}>
+      <ul className={`container omp-swipe-phone ${styles.list}`}>
         {items.map(({ icon, title, detail }) => {
           const Icon = icons[icon] ?? Tag;
           return (
@@ -32,7 +32,7 @@ export function AssuranceStrip({ items = fallback }: { items?: AssuranceBlock["i
               </span>
               <span className={styles.text}>
                 <span className="t-label-m">{title}</span>
-                <span className="t-body-xs">{detail}</span>
+                <span className="t-body-xs omp-hide-phone">{detail}</span>
               </span>
             </li>
           );

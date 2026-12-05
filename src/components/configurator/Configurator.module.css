@@ -704,6 +704,10 @@
   }
 }
 
+.tierToggle {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .choices,
   .choices:has(.checkCard) {
@@ -717,6 +721,27 @@
   .tierTable th,
   .tierTable td {
     padding: var(--omp-space-xs) var(--omp-space-sm);
+  }
+
+  /* Phones: price-by-quantity table folded behind a button. */
+  .tierToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--omp-space-md);
+    border: 0;
+    background: none;
+    color: var(--omp-color-text-primary);
+  }
+
+  .tierToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .tierFolded > :not(.tierToggle) {
+    display: none;
   }
 
   .summary {

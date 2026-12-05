@@ -95,12 +95,22 @@
 }
 
 @media (max-width: 767px) {
+  /* Phones: photo first, then headline and buttons (mobile simplification, 2026-12-05). */
   .inner {
-    padding-block: var(--omp-space-xl);
+    gap: var(--omp-space-lg);
+    padding-block: var(--omp-space-md) var(--omp-space-xl);
+  }
+
+  .visual {
+    order: -1;
+  }
+
+  .copy {
+    gap: var(--omp-space-md);
   }
 
   .photo {
-    height: 280px;
+    height: 240px;
   }
 
   .priceCard {

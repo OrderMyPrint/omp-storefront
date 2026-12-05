@@ -49,7 +49,7 @@ export function HowItWorks({ block = fallback }: { block?: StepsBlock }) {
                 </span>
                 <div className={styles.stepText}>
                   <h3 className="t-h5">{step.title}</h3>
-                  <p className="t-body-m">{step.detail}</p>
+                  <p className="t-body-m omp-hide-phone">{step.detail}</p>
                 </div>
               </li>
             ))}

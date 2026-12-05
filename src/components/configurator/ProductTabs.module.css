@@ -35,3 +35,27 @@
   color: var(--omp-color-text-link);
   text-decoration: underline;
 }
+
+.toggle {
+  display: none;
+}
+
+/* Phones: description, specifications, artwork guide and FAQ fold behind one button. */
+@media (max-width: 767px) {
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    color: var(--omp-color-text-primary);
+  }
+
+  .toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .folded > :not(.toggle) {
+    display: none;
+  }
+}

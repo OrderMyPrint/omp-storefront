@@ -78,10 +78,57 @@
   }
 }
 
+.phoneGroups {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .columns {
-    gap: var(--omp-space-xl);
-    padding-block: var(--omp-space-2xl) var(--omp-space-xl);
+    grid-template-columns: 1fr;
+    gap: var(--omp-space-lg);
+    padding-block: var(--omp-space-xl) var(--omp-space-lg);
+  }
+
+  .phoneGroups {
+    display: block;
+  }
+
+  .fold {
+    border-top: 1px solid var(--omp-color-text-secondary);
+  }
+
+  .fold:last-child {
+    border-bottom: 1px solid var(--omp-color-text-secondary);
+  }
+
+  .foldTitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    color: var(--omp-color-brand-yellow);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .foldTitle::-webkit-details-marker {
+    display: none;
+  }
+
+  .chevron {
+    transition: transform 150ms ease;
+  }
+
+  .fold[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .fold .links {
+    padding-bottom: var(--omp-space-md);
+  }
+
+  .legalInner {
+    padding-block: var(--omp-space-md);
   }
 
   .legalInner {

@@ -34,7 +34,7 @@ export function BulkQuoteBand({ block = fallback }: { block?: CtaBandBlock }) {
       <div className="container">
         <div className={styles.panel}>
           {block.image ? (
-            <div className={styles.photo}>
+            <div className={`${styles.photo} omp-hide-phone`}>
               <Image src={block.image.url} alt={block.image.alt} fill sizes="(max-width: 1199px) 100vw, 480px" />
             </div>
           ) : null}
@@ -45,7 +45,11 @@ export function BulkQuoteBand({ block = fallback }: { block?: CtaBandBlock }) {
               title={block.heading}
               lead={block.body}
             />
-            {block.points.length ? <CheckList items={block.points} /> : null}
+            {block.points.length ? (
+              <div className="omp-hide-phone">
+                <CheckList items={block.points} />
+              </div>
+            ) : null}
             <div className={styles.ctas}>
               {block.primary ? (
                 <Button href={block.primary.href} variant="primary">
@@ -53,7 +57,7 @@ export function BulkQuoteBand({ block = fallback }: { block?: CtaBandBlock }) {
                 </Button>
               ) : null}
               {block.secondary ? (
-                <Button href={block.secondary.href} variant="ghost">
+                <Button href={block.secondary.href} variant="ghost" className="omp-hide-phone">
                   {block.secondary.label}
                 </Button>
               ) : null}

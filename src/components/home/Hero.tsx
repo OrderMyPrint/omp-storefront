@@ -43,11 +43,15 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
             {block.heading}
           </h1>
           {block.body ? (
-            <p className={`t-body-l ${styles.lead}`} data-edit-field="body">
+            <p className={`t-body-l ${styles.lead} omp-hide-phone`} data-edit-field="body">
               {block.body}
             </p>
           ) : null}
-          {block.points.length ? <CheckList items={block.points} /> : null}
+          {block.points.length ? (
+            <div className="omp-hide-phone">
+              <CheckList items={block.points} />
+            </div>
+          ) : null}
           <div className={styles.ctas}>
             {block.primary ? (
               <Button href={block.primary.href} variant="accent" icon={ArrowRight}>
@@ -60,7 +64,7 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
               </Button>
             ) : null}
           </div>
-          {block.note ? <p className={`t-body-s ${styles.note}`}>{block.note}</p> : null}
+          {block.note ? <p className={`t-body-s ${styles.note} omp-hide-phone`}>{block.note}</p> : null}
         </div>
 
         {block.image ? (

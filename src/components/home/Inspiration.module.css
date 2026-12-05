@@ -28,12 +28,12 @@
     padding-block: var(--omp-space-2xl);
   }
 
-  .grid {
-    grid-template-columns: 1fr;
-    gap: var(--omp-space-md);
+  .section {
+    gap: var(--omp-space-lg);
   }
 
+  /* Phones: a swipeable row of photos (see .omp-swipe-phone). */
   .item {
-    height: 220px;
+    height: 200px;
   }
 }

@@ -15,7 +15,7 @@ export function CategoryTile({ category }: { category: Category }) {
           src={category.image}
           alt=""
           fill
-          sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 300px"
+          sizes="(max-width: 767px) 50vw, (max-width: 1199px) 50vw, 300px"
         />
       </div>
       <CmykBar />

@@ -51,7 +51,7 @@ export function PriceEstimator({ block }: { block?: PriceEstimatorBlock }) {
   if (!product || !option || !estimate) return null;
 
   return (
-    <section className={styles.band} aria-labelledby="estimator-title">
+    <section className={`${styles.band} omp-hide-phone`} aria-labelledby="estimator-title">
       <div className={`container ${styles.inner}`}>
         <div className={styles.copy}>
           <SectionHeading

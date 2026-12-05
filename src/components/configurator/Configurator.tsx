@@ -31,7 +31,7 @@ function StepHeader({ number, title, hint, done }: { number: number; title: stri
       </span>
       <div>
         <h2 className={`t-h4 ${styles.stepTitle}`}>{title}</h2>
-        <p className="t-body-xs">{hint}</p>
+        <p className="t-body-xs omp-hide-phone">{hint}</p>
       </div>
     </div>
   );
