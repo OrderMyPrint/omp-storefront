@@ -1,0 +1,78 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--omp-space-xs);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--omp-color-text-accent);
+  text-align: left;
+}
+
+.toggle span {
+  flex: 1;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--omp-space-xs);
+  animation: global(omp-fold-open) var(--omp-duration-standard) var(--omp-ease-out) both;
+}
+
+.field input {
+  text-transform: uppercase;
+}
+
+/* Line the button up with the input, not the label above it. */
+.apply {
+  min-width: 0;
+  margin-top: 28px;
+}
+
+.clear {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.applied {
+  display: flex;
+  align-items: center;
+  gap: var(--omp-space-sm);
+  padding: var(--omp-space-sm) var(--omp-space-md);
+  border-radius: var(--omp-radius-md);
+  background: var(--omp-color-status-success-bg);
+  color: var(--omp-color-status-success-fg);
+  animation: global(omp-fade-in) var(--omp-duration-standard) var(--omp-ease-out) both;
+}
+
+.appliedText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.appliedText :global(.t-body-xs) {
+  color: var(--omp-color-text-body);
+}
+
+.link {
+  min-height: 44px;
+  padding: 0 var(--omp-space-2xs);
+  border: 0;
+  background: none;
+  color: var(--omp-color-text-link);
+  text-decoration: underline;
+}
+
+.link:disabled {
+  color: var(--omp-color-text-disabled);
+}
+
+.error {
+  color: var(--omp-color-status-error-fg);
+}

@@ -6,7 +6,13 @@ const adminOrigins = (process.env.NEXT_PUBLIC_ADMIN_ORIGINS ?? "http://localhost
   .map((o) => o.trim())
   .filter(Boolean);
 
+/** The API origin; /api/* on this site is passed through to it so the cart cookie is this site's own. */
+const apiOrigin = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return apiOrigin ? [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }] : [];
+  },
   async headers() {
     return [
       {

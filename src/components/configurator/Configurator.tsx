@@ -7,18 +7,13 @@ import { Alert } from "@/components/ui/Alert/Alert";
 import { Button } from "@/components/ui/Button/Button";
 import type { ChoiceStep, MultiStep, Product } from "@/data/catalogue";
 import { routes } from "@/config/site";
-import { addToCart } from "@/lib/cart";
+import { saveArtworkNote } from "@/lib/cart";
+import { addCartItem } from "@/lib/serverCart";
 import { cx } from "@/lib/cx";
 import { formatINR, formatQuantity } from "@/lib/format";
-import {
-  coloursApply,
-  defaultConfiguration,
-  describeConfiguration,
-  priceConfiguration,
-  type Configuration,
-} from "@/lib/pricing";
+import { coloursApply, defaultConfiguration, priceConfiguration, type Configuration } from "@/lib/pricing";
 import { blockedOptions, ruleErrors } from "@/lib/rules";
-import { usePricePreview } from "@/lib/usePricePreview";
+import { previewRequest, usePricePreview } from "@/lib/usePricePreview";
 import { ArtworkUpload, type ArtworkState } from "./ArtworkUpload";
 import { TierTable } from "./TierTable";
 import styles from "./Configurator.module.css";
@@ -72,6 +67,8 @@ export function Configurator({ product }: { product: Product }) {
   const [artwork, setArtwork] = useState<ArtworkState>({ mode: "now", files: {} });
   const [breakdownOpen, setBreakdownOpen] = useState(true);
   const [added, setAdded] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   const local = useMemo(() => priceConfiguration(product, config), [product, config]);
   const preview = usePricePreview(product, config);
@@ -136,22 +133,22 @@ export function Configurator({ product }: { product: Product }) {
     });
   };
 
-  const handleAdd = () => {
-    const noun = price.quantity === 1 ? product.unitNoun.one : product.unitNoun.many;
-    addToCart({
-      slug: product.slug,
-      name: product.name,
-      image: product.image,
-      quantity: price.quantity,
-      unitLabel: noun,
-      options: describeConfiguration(product, config),
-      subtotal: price.subtotal,
-      gstRate: server ? Number(server.gstRate) / 100 : product.gstRate,
-      pricingVersionId: server?.pricingVersionId,
-      artwork: artwork.mode,
-      files: Object.entries(artwork.files).map(([slot, file]) => `${slot}: ${file.name}`),
-    });
-    setAdded(true);
+  const handleAdd = async () => {
+    setAdding(true);
+    setAddError(null);
+    try {
+      const lineId = await addCartItem(previewRequest(product, config));
+      if (lineId)
+        saveArtworkNote(lineId, {
+          mode: artwork.mode,
+          files: Object.entries(artwork.files).map(([slot, file]) => `${slot}: ${file.name}`),
+        });
+      setAdded(true);
+    } catch (error) {
+      setAddError((error as Error).message);
+    } finally {
+      setAdding(false);
+    }
   };
 
   let stepNumber = 0;
@@ -468,6 +465,11 @@ export function Configurator({ product }: { product: Product }) {
           Includes your selected options and GST. Delivery is added at checkout, where the price is confirmed again.
         </p>
 
+        {addError ? (
+          <Alert tone="error" title="Couldn't add to your cart" live>
+            {addError}
+          </Alert>
+        ) : null}
         {added ? (
           <Alert tone="success" title="Added to your cart" live>
             {missingArtwork ? "Remember to add your artwork before checkout. " : null}
@@ -485,11 +487,11 @@ export function Configurator({ product }: { product: Product }) {
               <Button
                 variant="accent"
                 icon={ShoppingCart}
-                onClick={handleAdd}
-                disabled={cannotOrder || updating}
+                onClick={() => void handleAdd()}
+                disabled={cannotOrder || updating || adding}
                 fullWidth
               >
-                Add to cart
+                {adding ? "Adding…" : "Add to cart"}
               </Button>
               <Button href={`${routes.quote}?product=${product.slug}`} variant="secondary" fullWidth>
                 Request bulk quote

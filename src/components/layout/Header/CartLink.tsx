@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { routes } from "@/config/site";
-import { useCart } from "@/lib/cart";
+import { useCartCount } from "@/lib/serverCart";
 import styles from "./Header.module.css";
 
-/** Cart icon with the number of items in the browser cart. */
+/** Cart icon with the last known number of items in the cart. */
 export function CartLink() {
-  const count = useCart().length;
+  const count = useCartCount();
   return (
     <Link href={routes.cart} className={styles.cart} aria-label={count ? `Cart, ${count} items` : "Cart"}>
       <ShoppingCart size={24} aria-hidden="true" />

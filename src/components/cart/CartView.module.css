@@ -1,3 +1,17 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-lg);
+}
+
+.dismiss {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--omp-color-text-link);
+  text-decoration: underline;
+}
+
 .layout {
   display: grid;
   grid-template-columns: 1fr 400px;
@@ -68,7 +82,7 @@
   color: var(--omp-color-text-primary);
 }
 
-.price .t-body-xs {
+.price :global(.t-body-xs) {
   color: var(--omp-color-text-secondary);
 }
 
@@ -127,6 +141,17 @@
 .lines dd {
   margin: 0;
   color: var(--omp-color-text-primary);
+}
+
+.lines .discount dd,
+.lines .discount dt {
+  color: var(--omp-color-status-success-fg);
+}
+
+/* Motion: the total fades to the new amount when it changes. */
+.totalValue {
+  display: inline-block;
+  animation: global(omp-fade-in) var(--omp-duration-standard) var(--omp-ease-out) both;
 }
 
 .total {

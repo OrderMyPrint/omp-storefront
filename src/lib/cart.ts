@@ -3,59 +3,49 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Browser-only cart until the order API exists (Phase 3). Stored in
- * localStorage per visitor; every price is an estimate that the server will
- * recalculate at checkout.
+ * What the browser still keeps for the cart now that the cart itself lives on the
+ * server (lib/serverCart.ts):
+ * - artwork notes per cart line (files aren't uploaded until artwork storage, D-05);
+ * - items from the old browser-only cart, shown once so the visitor can add them again.
  */
 
-export type CartItem = {
-  id: string;
-  slug: string;
-  name: string;
-  image: string;
-  quantity: number;
-  unitLabel: string;
-  options: string[];
-  subtotal: number;
-  gstRate: number;
-  /** Pricing version the server used, when the price came from the API. */
-  pricingVersionId?: string;
-  artwork: "now" | "later";
-  files: string[];
-  addedAt: number;
-};
+export type ArtworkNote = { mode: "now" | "later"; files: string[] };
 
-const KEY = "omp-cart-v1";
-const EVENT = "omp-cart-change";
-const EMPTY: CartItem[] = [];
+/** An item from the old browser-only cart (before 2026-12-05). */
+export type LegacyCartItem = { id: string; slug: string; name: string };
 
-let cache: { raw: string | null; items: CartItem[] } = { raw: null, items: EMPTY };
+const ARTWORK_KEY = "omp-cart-artwork-v1";
+const LEGACY_KEY = "omp-cart-v1";
+const EVENT = "omp-cart-local-change";
 
-function read(): CartItem[] {
+type Snapshot = { raw: string | null; value: unknown };
+const cache = new Map<string, Snapshot>();
+
+function readJson<T>(key: string, fallback: T): T {
   let raw: string | null = null;
   try {
-    raw = window.localStorage.getItem(KEY);
+    raw = window.localStorage.getItem(key);
   } catch {
-    return EMPTY;
+    return fallback;
   }
-  if (raw === cache.raw) return cache.items;
-  let items: CartItem[] = EMPTY;
+  const hit = cache.get(key);
+  if (hit && hit.raw === raw) return hit.value as T;
+  let value: unknown = fallback;
   try {
-    const parsed = raw ? JSON.parse(raw) : [];
-    items = Array.isArray(parsed) ? parsed : EMPTY;
+    value = raw ? JSON.parse(raw) : fallback;
   } catch {
-    items = EMPTY;
+    value = fallback;
   }
-  cache = { raw, items };
-  return items;
+  cache.set(key, { raw, value });
+  return value as T;
 }
 
-function write(items: CartItem[]) {
+function writeJson(key: string, value: unknown) {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(items));
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage blocked (private mode): the cart lasts for this page view only.
-    cache = { raw: null, items };
+    // Storage blocked (private mode): notes last for this page view only.
   }
   window.dispatchEvent(new Event(EVENT));
 }
@@ -69,20 +59,37 @@ function subscribe(callback: () => void) {
   };
 }
 
-export function useCart(): CartItem[] {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+const NO_NOTES: Record<string, ArtworkNote> = {};
+const NO_ITEMS: LegacyCartItem[] = [];
+
+export function useArtworkNotes(): Record<string, ArtworkNote> {
+  return useSyncExternalStore(
+    subscribe,
+    () => readJson(ARTWORK_KEY, NO_NOTES),
+    () => NO_NOTES,
+  );
 }
 
-export function addToCart(item: Omit<CartItem, "id" | "addedAt">) {
-  const id = `${item.slug}-${Date.now().toString(36)}`;
-  write([...read(), { ...item, id, addedAt: Date.now() }]);
-  return id;
+export function saveArtworkNote(lineId: string, note: ArtworkNote) {
+  writeJson(ARTWORK_KEY, { ...readJson(ARTWORK_KEY, NO_NOTES), [lineId]: note });
 }
 
-export function removeFromCart(id: string) {
-  write(read().filter((item) => item.id !== id));
+/** Drops notes for lines no longer in the cart. */
+export function pruneArtworkNotes(lineIds: string[]) {
+  const notes = readJson(ARTWORK_KEY, NO_NOTES);
+  const kept = Object.fromEntries(Object.entries(notes).filter(([id]) => lineIds.includes(id)));
+  if (Object.keys(kept).length !== Object.keys(notes).length) writeJson(ARTWORK_KEY, kept);
 }
 
-export function clearCart() {
-  write([]);
+export function useLegacyCart(): LegacyCartItem[] {
+  const items = useSyncExternalStore(
+    subscribe,
+    () => readJson<unknown>(LEGACY_KEY, NO_ITEMS),
+    () => NO_ITEMS,
+  );
+  return Array.isArray(items) ? (items as LegacyCartItem[]) : NO_ITEMS;
+}
+
+export function clearLegacyCart() {
+  writeJson(LEGACY_KEY, null);
 }
