@@ -127,6 +127,10 @@
     padding-bottom: var(--omp-space-md);
   }
 
+  .fold[open] .links {
+    animation: global(omp-fold-open) var(--omp-duration-standard) var(--omp-ease-out) both;
+  }
+
   .legalInner {
     padding-block: var(--omp-space-md);
   }

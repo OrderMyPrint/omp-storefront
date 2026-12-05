@@ -51,8 +51,16 @@
     color: var(--omp-color-text-primary);
   }
 
+  .toggle svg {
+    transition: transform var(--omp-duration-fast) ease;
+  }
+
   .toggle[aria-expanded="true"] svg {
     transform: rotate(180deg);
+  }
+
+  .toggle[aria-expanded="true"] ~ * {
+    animation: global(omp-fold-open) var(--omp-duration-standard) var(--omp-ease-out) both;
   }
 
   .folded > :not(.toggle) {

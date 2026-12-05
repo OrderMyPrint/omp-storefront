@@ -1,7 +1,14 @@
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 20;
   background: var(--omp-color-bg-surface);
+  transition: box-shadow var(--omp-duration-standard) ease;
+}
+
+/* Motion: a light shadow once the page has scrolled under the header. */
+.header[data-scrolled="true"] {
+  box-shadow: var(--omp-elevation-2);
 }
 
 /* Announcement bar (Site settings › Announcement) */
@@ -214,6 +221,15 @@
 
 .drawer[hidden] {
   display: none;
+}
+
+/* Motion: the phone menu slides in and the page behind it dims. */
+.drawer:not([hidden]) {
+  animation: global(omp-slide-in) var(--omp-duration-standard) var(--omp-ease-out) both;
+}
+
+.drawerScrim {
+  animation: global(omp-fade-in) var(--omp-duration-standard) ease both;
 }
 
 .drawerHeading {

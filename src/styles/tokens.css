@@ -104,6 +104,12 @@
   --omp-content-max: 1280px;
   --omp-gutter: 80px;
   --omp-header-height: 159px;
+
+  /* Motion (docs/approvals/motion-approval.md) */
+  --omp-duration-fast: 150ms;
+  --omp-duration-standard: 250ms;
+  --omp-duration-slow: 400ms;
+  --omp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (max-width: 1199px) {

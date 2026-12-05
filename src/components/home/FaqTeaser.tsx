@@ -28,7 +28,7 @@ const fallback: FaqListBlock = {
 export function FaqTeaser({ block = fallback }: { block?: FaqListBlock }) {
   return (
     <section className={`${styles.band} omp-hide-phone`} aria-labelledby={`${block.id}-title`}>
-      <div className={`container ${styles.inner}`}>
+      <div className={`container ${styles.inner}`} data-reveal>
         <div className={styles.intro}>
           <SectionHeading id={`${block.id}-title`} overline={block.overline ?? ""} title={block.heading} />
           {block.cta ? (

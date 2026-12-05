@@ -5,7 +5,9 @@
   border: 1px solid var(--omp-color-border-default);
   border-radius: var(--omp-radius-xl);
   background: var(--omp-color-bg-surface);
-  transition: box-shadow 150ms ease;
+  transition:
+    box-shadow var(--omp-duration-standard) var(--omp-ease-out),
+    transform var(--omp-duration-standard) var(--omp-ease-out);
 }
 
 .tile:hover {
@@ -67,4 +69,27 @@
   .arrow {
     display: none;
   }
+}
+
+/* Motion: lift and zoom on devices with a pointer; a small press on touch. */
+.media {
+  overflow: hidden;
+}
+
+.media img {
+  transition: transform var(--omp-duration-slow) var(--omp-ease-out);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-4px);
+  }
+
+  .tile:hover .media img {
+    transform: scale(1.04);
+  }
+}
+
+.tile:active {
+  transform: scale(0.98);
 }

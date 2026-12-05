@@ -91,7 +91,7 @@
 
 .summary {
   position: sticky;
-  top: var(--omp-space-lg);
+  top: calc(var(--omp-header-height, 0px) + var(--omp-space-lg));
   display: flex;
   flex-direction: column;
   gap: var(--omp-space-md);

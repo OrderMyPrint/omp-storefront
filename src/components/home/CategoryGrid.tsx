@@ -17,13 +17,13 @@ export function CategoryGrid({ block }: { block?: CategoryTilesBlock }) {
     : categories;
   return (
     <section className="container" aria-labelledby="categories-title">
-      <div className={styles.section}>
+      <div className={styles.section} data-reveal>
         <SectionHeading
           id="categories-title"
           overline={block?.overline ?? "Shop by category"}
           title={block?.heading ?? "Everything your business prints"}
         />
-        <ul className={styles.grid}>
+        <ul className={styles.grid} data-reveal="stagger">
           {list.map((category) => (
             <li key={category.slug}>
               <CategoryTile category={category} />

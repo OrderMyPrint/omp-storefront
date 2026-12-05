@@ -4,6 +4,7 @@ import { Logo } from "@/components/ui/Logo/Logo";
 import { routes } from "@/config/site";
 import type { SiteChrome } from "@/lib/chrome";
 import { CartLink } from "./CartLink";
+import { HeaderScroll } from "./HeaderScroll";
 import { MobileMenu } from "./MobileMenu";
 import { NavAnchor } from "./NavAnchor";
 import { SearchForm } from "./SearchForm";
@@ -12,9 +13,10 @@ import styles from "./Header.module.css";
 /** Figma "Header / Desktop | Tablet | Mobile" — one responsive header. Links come from the admin (Navigation). */
 export function Header({ chrome }: { chrome: SiteChrome }) {
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-site-header>
+      <HeaderScroll />
       {chrome.announcement ? (
-        <div className={styles.announcement} role="region" aria-label="Announcement">
+        <div className={styles.announcement} role="region" aria-label="Announcement" data-header-collapse>
           <div className="container t-label-s">
             {chrome.announcement.href ? (
               <a href={chrome.announcement.href} rel={chrome.announcement.external ? "noopener noreferrer" : undefined}>
@@ -26,7 +28,7 @@ export function Header({ chrome }: { chrome: SiteChrome }) {
           </div>
         </div>
       ) : null}
-      <div className={styles.utilityBar}>
+      <div className={styles.utilityBar} data-header-collapse>
         <div className={`container ${styles.utilityInner}`}>
           <a href={chrome.contact.phoneHref} className={`t-body-xs ${styles.phone}`}>
             <Phone size={16} aria-hidden="true" />

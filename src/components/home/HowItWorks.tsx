@@ -38,10 +38,10 @@ const fallback: StepsBlock = {
 export function HowItWorks({ block = fallback }: { block?: StepsBlock }) {
   return (
     <section className="container" aria-labelledby="journey-title">
-      <div className={styles.inner}>
+      <div className={styles.inner} data-reveal>
         <div className={styles.copy}>
           <SectionHeading id="journey-title" overline={block.overline ?? ""} title={block.heading} />
-          <ol className={styles.steps}>
+          <ol className={styles.steps} data-reveal="stagger">
             {block.steps.map((step, index) => (
               <li key={step.title} className={styles.step}>
                 <span className={`t-h3 ${styles.number}`} aria-hidden="true">

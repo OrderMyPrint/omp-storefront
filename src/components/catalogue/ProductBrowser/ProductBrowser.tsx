@@ -236,7 +236,7 @@ export function ProductBrowser({
         </div>
 
         {results.length ? (
-          <ul className={styles.grid}>
+          <ul className={styles.grid} data-reveal="stagger">
             {results.map((product) => (
               <li key={product.slug} className={styles.cell}>
                 <ProductCard product={product} />

@@ -82,7 +82,7 @@
 
 .toc {
   position: sticky;
-  top: var(--omp-space-lg);
+  top: calc(var(--omp-header-height, 0px) + var(--omp-space-lg));
   align-self: start;
   display: flex;
   flex-direction: column;

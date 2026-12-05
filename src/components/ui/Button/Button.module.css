@@ -13,7 +13,27 @@
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    box-shadow var(--omp-duration-fast) ease,
+    transform var(--omp-duration-fast) var(--omp-ease-out);
+}
+
+.button > svg {
+  transition: transform var(--omp-duration-fast) var(--omp-ease-out);
+}
+
+@media (hover: hover) {
+  .button:not(:disabled, [aria-disabled="true"]):hover {
+    transform: translateY(-1px);
+  }
+
+  .button:not(:disabled, [aria-disabled="true"]):hover > svg:last-child:not(:first-child) {
+    transform: translateX(3px);
+  }
+}
+
+.button:not(:disabled, [aria-disabled="true"]):active {
+  transform: scale(0.98);
 }
 
 .button:disabled,

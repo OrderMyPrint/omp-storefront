@@ -32,7 +32,7 @@ export function BulkQuoteBand({ block = fallback }: { block?: CtaBandBlock }) {
   return (
     <section className={styles.band} aria-labelledby={`${block.id}-title`}>
       <div className="container">
-        <div className={styles.panel}>
+        <div className={styles.panel} data-reveal>
           {block.image ? (
             <div className={`${styles.photo} omp-hide-phone`}>
               <Image src={block.image.url} alt={block.image.alt} fill sizes="(max-width: 1199px) 100vw, 480px" />

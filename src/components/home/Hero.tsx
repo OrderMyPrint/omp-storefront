@@ -35,11 +35,16 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
       <div className={`container ${styles.inner}`}>
         <div className={styles.copy}>
           {block.overline ? (
-            <p className={`t-overline ${styles.overline}`} data-edit-field="overline">
+            <p className={`t-overline omp-enter ${styles.overline}`} data-edit-field="overline">
               {block.overline}
             </p>
           ) : null}
-          <h1 id="hero-title" className={`t-display-xl ${styles.title}`} data-edit-field="heading">
+          <h1
+            id="hero-title"
+            className={`t-display-xl omp-enter ${styles.title}`}
+            style={{ "--omp-enter-delay": "80ms" } as React.CSSProperties}
+            data-edit-field="heading"
+          >
             {block.heading}
           </h1>
           {block.body ? (
@@ -52,7 +57,7 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
               <CheckList items={block.points} />
             </div>
           ) : null}
-          <div className={styles.ctas}>
+          <div className={`omp-enter ${styles.ctas}`} style={{ "--omp-enter-delay": "240ms" } as React.CSSProperties}>
             {block.primary ? (
               <Button href={block.primary.href} variant="accent" icon={ArrowRight}>
                 {block.primary.label}
@@ -69,7 +74,7 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
 
         {block.image ? (
           <div className={styles.visual}>
-            <div className={styles.photo}>
+            <div className={styles.photo} data-motion="settle">
               <Image
                 src={block.image.url}
                 alt={block.image.alt}
@@ -78,7 +83,10 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
                 sizes="(max-width: 1199px) 100vw, 600px"
               />
             </div>
-            <div className={styles.priceCard}>
+            <div
+              className={`omp-enter ${styles.priceCard}`}
+              style={{ "--omp-enter-delay": "500ms" } as React.CSSProperties}
+            >
               <p className="t-label-s">Visiting cards · 500 pcs</p>
               <p className={`t-price-m ${styles.price}`}>₹1,652.00</p>
               <p className="t-body-xs">incl. GST · price preview</p>

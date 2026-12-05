@@ -459,7 +459,9 @@ export function Configurator({ product }: { product: Product }) {
         <div className={styles.totalRow}>
           <span className="t-h5">{server ? "Total" : "Estimated total"}</span>
           <span className={cx("t-price-l", updating && styles.updating)} aria-live="polite">
-            {cannotOrder ? "—" : formatINR(price.total)}
+            <span key={cannotOrder ? "none" : price.total} className={styles.priceChanged}>
+              {cannotOrder ? "—" : formatINR(price.total)}
+            </span>
           </span>
         </div>
         <p className="t-body-xs">
@@ -517,7 +519,11 @@ export function Configurator({ product }: { product: Product }) {
       <div className={styles.stickyBar}>
         <div>
           <p className="t-body-xs">{server ? "Total" : "Estimated total"}</p>
-          <p className="t-price-m">{cannotOrder ? "—" : formatINR(price.total)}</p>
+          <p className="t-price-m">
+            <span key={cannotOrder ? "none" : price.total} className={styles.priceChanged}>
+              {cannotOrder ? "—" : formatINR(price.total)}
+            </span>
+          </p>
         </div>
         <Button href="#price-title" variant="accent">
           Review price

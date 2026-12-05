@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { CatalogueProvider } from "@/components/catalogue/CatalogueProvider";
 import { Footer } from "@/components/layout/Footer/Footer";
 import { Header } from "@/components/layout/Header/Header";
+import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 import { site } from "@/config/site";
 import { getCatalogueSnapshot } from "@/lib/catalogue";
 import { getSiteChrome } from "@/lib/chrome";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <CatalogueProvider value={catalogue}>{children}</CatalogueProvider>
         </main>
         <Footer chrome={chrome} />
+        <RevealOnScroll />
       </body>
     </html>
   );

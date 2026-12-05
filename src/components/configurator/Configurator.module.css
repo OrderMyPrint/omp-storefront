@@ -119,6 +119,7 @@
 .tick {
   flex-shrink: 0;
   color: var(--omp-color-icon-default);
+  animation: global(omp-pop) var(--omp-duration-standard) var(--omp-ease-out) both;
 }
 
 .checkCard input {
@@ -628,6 +629,12 @@
   transition: opacity 150ms ease;
 }
 
+/* Motion: a new price fades in when it changes. */
+.priceChanged {
+  display: inline-block;
+  animation: global(omp-fade-in) var(--omp-duration-standard) var(--omp-ease-out) both;
+}
+
 .lines {
   display: flex;
   flex-direction: column;
@@ -736,8 +743,16 @@
     color: var(--omp-color-text-primary);
   }
 
+  .tierToggle svg {
+    transition: transform var(--omp-duration-fast) ease;
+  }
+
   .tierToggle[aria-expanded="true"] svg {
     transform: rotate(180deg);
+  }
+
+  .tierToggle[aria-expanded="true"] ~ * {
+    animation: global(omp-fold-open) var(--omp-duration-standard) var(--omp-ease-out) both;
   }
 
   .tierFolded > :not(.tierToggle) {

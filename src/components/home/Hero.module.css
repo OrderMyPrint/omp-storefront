@@ -122,3 +122,9 @@
     flex: 1 1 100%;
   }
 }
+
+/* Motion: the hero photo settles in from slightly zoomed. */
+.photo[data-motion="settle"] img {
+  animation: global(omp-settle) var(--omp-duration-slow) var(--omp-ease-out) both;
+  animation-duration: 700ms;
+}

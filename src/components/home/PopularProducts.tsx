@@ -48,7 +48,7 @@ export function PopularProducts({ block }: { block?: ProductCarouselBlock }) {
 
   return (
     <section className={styles.band} aria-labelledby="popular-title">
-      <div className={`container ${styles.section}`}>
+      <div className={`container ${styles.section}`} data-reveal>
         <div className={styles.head}>
           <SectionHeading
             id="popular-title"

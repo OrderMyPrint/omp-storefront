@@ -52,7 +52,7 @@ export function PriceEstimator({ block }: { block?: PriceEstimatorBlock }) {
 
   return (
     <section className={`${styles.band} omp-hide-phone`} aria-labelledby="estimator-title">
-      <div className={`container ${styles.inner}`}>
+      <div className={`container ${styles.inner}`} data-reveal>
         <div className={styles.copy}>
           <SectionHeading
             id="estimator-title"
