@@ -37,6 +37,8 @@ export const metadata: Metadata = {
     siteName: site.name,
     images: [{ url: "/images/hero.png", width: 1152, height: 928 }],
   },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -1,0 +1,99 @@
+.button {
+  display: none;
+}
+
+/* Phones only (docs/approvals/install-app-approval.md). */
+@media (max-width: 767px) {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 10px;
+    border: 1px solid var(--omp-color-border-strong);
+    border-radius: 999px;
+    background: var(--omp-color-bg-surface);
+    color: var(--omp-color-text-primary);
+    white-space: nowrap;
+  }
+
+  .button:active {
+    transform: scale(0.96);
+  }
+}
+
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--omp-radius-xl) var(--omp-radius-xl) 0 0;
+  background: var(--omp-color-bg-surface);
+  color: var(--omp-color-text-primary);
+}
+
+.sheet[open] {
+  animation: global(omp-sheet-up) var(--omp-duration-standard) var(--omp-ease-out) both;
+}
+
+.sheet::backdrop {
+  background: rgb(11 27 51 / 0.55);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-md);
+  padding: var(--omp-space-md) var(--omp-space-md) calc(var(--omp-space-lg) + env(safe-area-inset-bottom));
+}
+
+.grabber {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--omp-color-border-strong);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  color: var(--omp-color-icon-default);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-sm);
+  padding: var(--omp-space-md);
+  border-radius: var(--omp-radius-md);
+  background: var(--omp-color-bg-subtle);
+  color: var(--omp-color-text-body);
+}
+
+.body ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-xs);
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.inline {
+  display: inline-block;
+  vertical-align: -3px;
+}

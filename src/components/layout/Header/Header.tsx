@@ -5,6 +5,7 @@ import { routes } from "@/config/site";
 import type { SiteChrome } from "@/lib/chrome";
 import { CartLink } from "./CartLink";
 import { HeaderScroll } from "./HeaderScroll";
+import { InstallApp } from "./InstallApp";
 import { MobileMenu } from "./MobileMenu";
 import { NavAnchor } from "./NavAnchor";
 import { SearchForm } from "./SearchForm";
@@ -59,6 +60,7 @@ export function Header({ chrome }: { chrome: SiteChrome }) {
             <User size={20} aria-hidden="true" />
             Sign in
           </Link>
+          <InstallApp />
           <CartLink />
         </div>
       </div>
