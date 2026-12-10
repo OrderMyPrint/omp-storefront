@@ -28,8 +28,19 @@ const fallback: HeroBlock = {
   note: "Every file is reviewed by our pre-press team before printing.",
 };
 
-/** Figma SF-HOME-01 · Hero. Content: Website content › Home › Hero. */
+/** The last three words of a longer headline get the logo-spectrum highlight. */
+function splitHeading(heading: string): [string, string] {
+  const words = heading.trim().split(/\s+/);
+  if (words.length < 5) return [heading, ""];
+  return [words.slice(0, -3).join(" ") + " ", words.slice(-3).join(" ")];
+}
+
+/**
+ * Figma SF-HOME-01 · Hero (v2, docs/approvals/homepage-v2-approval.md): dotted navy band, spectrum
+ * highlight, framed photo with a hard shadow and pill buttons. Content: Website content › Home › Hero.
+ */
 export function Hero({ block = fallback }: { block?: HeroBlock }) {
+  const [lead, highlight] = splitHeading(block.heading);
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={`container ${styles.inner}`}>
@@ -45,7 +56,8 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
             style={{ "--omp-enter-delay": "80ms" } as React.CSSProperties}
             data-edit-field="heading"
           >
-            {block.heading}
+            {lead}
+            {highlight ? <span className={styles.highlight}>{highlight}</span> : null}
           </h1>
           {block.body ? (
             <p className={`t-body-l ${styles.lead} omp-hide-phone`} data-edit-field="body">
@@ -54,17 +66,17 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
           ) : null}
           {block.points.length ? (
             <div className="omp-hide-phone">
-              <CheckList items={block.points} />
+              <CheckList items={block.points} tone="inverse" />
             </div>
           ) : null}
           <div className={`omp-enter ${styles.ctas}`} style={{ "--omp-enter-delay": "240ms" } as React.CSSProperties}>
             {block.primary ? (
-              <Button href={block.primary.href} variant="accent" icon={ArrowRight}>
+              <Button href={block.primary.href} variant="pop" icon={ArrowRight}>
                 {block.primary.label}
               </Button>
             ) : null}
             {block.secondary ? (
-              <Button href={block.secondary.href} variant="secondary">
+              <Button href={block.secondary.href} variant="popLight">
                 {block.secondary.label}
               </Button>
             ) : null}
@@ -74,6 +86,12 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
 
         {block.image ? (
           <div className={styles.visual}>
+            <span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
+              ✦
+            </span>
+            <span className={`${styles.spark} ${styles.sparkB}`} aria-hidden="true">
+              ✦
+            </span>
             <div className={styles.photo} data-motion="settle">
               <Image
                 src={block.image.url}

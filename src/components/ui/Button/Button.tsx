@@ -4,7 +4,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./Button.module.css";
 
-export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "destructive";
+/** "pop" / "popLight": pill with a dark outline and hard shadow, for the homepage hero (homepage-v2-approval.md). */
+export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "destructive" | "pop" | "popLight";
 
 type CommonProps = {
   variant?: ButtonVariant;

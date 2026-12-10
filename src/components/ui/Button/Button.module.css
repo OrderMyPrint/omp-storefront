@@ -87,6 +87,34 @@
   color: var(--omp-color-text-inverse);
 }
 
+/* Pill with a dark outline and a hard offset shadow that "presses in" on hover. */
+.pop,
+.popLight {
+  min-height: 48px;
+  border: 3px solid var(--omp-color-bg-inverse);
+  border-radius: var(--omp-radius-full);
+  box-shadow: 4px 4px 0 var(--omp-color-bg-inverse);
+  font: 700 15px / 20px var(--omp-font-heading);
+}
+
+.pop {
+  background: var(--omp-color-brand-yellow);
+  color: var(--omp-color-text-primary);
+}
+
+.popLight {
+  background: var(--omp-color-bg-surface);
+  color: var(--omp-color-text-primary);
+}
+
+@media (hover: hover) {
+  .pop:not(:disabled, [aria-disabled="true"]):hover,
+  .popLight:not(:disabled, [aria-disabled="true"]):hover {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--omp-color-bg-inverse);
+  }
+}
+
 .fullWidth {
   width: 100%;
 }
