@@ -1,18 +1,58 @@
-/* v2 (docs/approvals/homepage-v2-approval.md): a full-width navy band with a light dot texture. */
+/*
+ * Hero slider v2 (docs/approvals/homepage-v2-approval.md): a dotted navy band that, with the header,
+ * fills the first screen. --omp-header-full is measured by HeaderScroll; the fallbacks are the
+ * header's usual heights so the first paint is already close.
+ */
 .hero {
+  --hero-header: var(--omp-header-full, 79px);
+  --hero-space: calc(100svh - var(--hero-header));
+
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--hero-space);
   overflow: hidden;
   background:
     radial-gradient(rgb(255 255 255 / 0.14) 1.2px, transparent 1.2px) 0 0 / 22px 22px,
     var(--omp-color-bg-brand);
   color: var(--omp-color-text-inverse);
+  touch-action: pan-y;
 }
 
-.inner {
+/* Slides share one grid cell; only the active one shows. */
+.slides {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.slide {
   display: flex;
+  grid-area: 1 / 1;
   align-items: center;
   gap: var(--omp-space-3xl);
-  padding-block: 80px var(--omp-space-3xl);
+  padding-block: var(--omp-space-2xl) var(--omp-space-lg);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 500ms var(--omp-ease-out),
+    visibility 0s linear 500ms;
+}
+
+.slide[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 500ms var(--omp-ease-out);
+}
+
+/* The copy rises in as its slide appears. */
+.slide .copy {
+  transform: translateY(16px);
+  transition: transform 600ms var(--omp-ease-out);
+}
+
+.slide[data-active="true"] .copy {
+  transform: none;
 }
 
 .copy {
@@ -31,14 +71,18 @@
 }
 
 .overline::before {
+  flex: none;
   width: 28px;
   height: 2px;
   background: currentColor;
   content: "";
 }
 
+/* The headline scales with the screen's width and height so the first screen always fits. */
 .title {
   color: var(--omp-color-text-inverse);
+  font-size: clamp(32px, min(4.4vw, 7svh), 56px);
+  line-height: 1.14;
 }
 
 /* Logo spectrum without its dark end, so every letter stays readable on navy. */
@@ -50,6 +94,7 @@
 }
 
 .lead {
+  max-width: 560px;
   color: #dfe6f0;
 }
 
@@ -57,26 +102,32 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--omp-space-md);
-}
-
-.note {
-  color: #c3cddb;
+  margin-top: var(--omp-space-xs);
 }
 
 .visual {
   position: relative;
-  flex: 0 0 600px;
+  flex: 0 0 560px;
 }
 
 .photo {
   position: relative;
-  height: 520px;
+  height: clamp(300px, calc(var(--hero-space) - 200px), 540px);
   overflow: hidden;
   border: 4px solid var(--omp-color-bg-inverse);
   border-radius: 28px;
   background: var(--omp-color-bg-subtle);
   box-shadow: 10px 10px 0 var(--omp-color-bg-inverse);
   transform: rotate(1.5deg);
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+/* Motion: the active photo settles in from slightly zoomed. */
+.slide[data-active="true"] .photo img {
+  animation: global(omp-settle) 700ms var(--omp-ease-out) both;
 }
 
 .spark {
@@ -98,19 +149,15 @@
   color: #20a8d8;
 }
 
-.photo img {
-  object-fit: cover;
-}
-
 .priceCard {
   position: absolute;
-  top: 400px;
+  bottom: 32px;
   left: -32px;
   display: flex;
   flex-direction: column;
   gap: var(--omp-space-2xs);
-  width: 240px;
-  padding: var(--omp-space-md);
+  min-width: 200px;
+  padding: var(--omp-space-sm) var(--omp-space-md);
   border: 3px solid var(--omp-color-bg-inverse);
   border-radius: var(--omp-radius-xl);
   background: var(--omp-color-bg-surface);
@@ -122,68 +169,186 @@
   color: var(--omp-color-text-primary);
 }
 
-@media (max-width: 1199px) {
-  .inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--omp-space-2xl);
-    padding-block: var(--omp-space-3xl) var(--omp-space-2xl);
-  }
+/* Slide controls: dots (the active one stretches) and pause / play. */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--omp-space-md);
+  padding-bottom: var(--omp-space-xl);
+}
 
-  .visual {
-    flex-basis: auto;
-  }
+.dots {
+  display: flex;
+  align-items: center;
+  gap: var(--omp-space-xs);
+}
 
-  .photo {
-    height: 440px;
-  }
+.dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--omp-radius-full);
+  background: rgb(255 255 255 / 0.4);
+  cursor: pointer;
+  transition:
+    width var(--omp-duration-standard) var(--omp-ease-out),
+    background-color var(--omp-duration-standard) ease;
+}
 
-  .priceCard {
-    top: auto;
-    bottom: var(--omp-space-md);
-    left: var(--omp-space-md);
+.dot[aria-current="true"] {
+  width: 34px;
+  background: var(--omp-color-brand-yellow);
+}
+
+/* A bigger tap area without a bigger dot. */
+.dot::after {
+  position: absolute;
+  inset: -12px -4px;
+  content: "";
+}
+
+.pause {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  border-radius: var(--omp-radius-full);
+  background: transparent;
+  color: var(--omp-color-text-inverse);
+  cursor: pointer;
+}
+
+.pause:hover {
+  border-color: var(--omp-color-text-inverse);
+}
+
+/* Narrow desktop and tablet: the header is taller (search on its own line). */
+@media (max-width: 1359px) {
+  .hero {
+    --hero-header: var(--omp-header-full, 135px);
   }
 }
 
+/* Small laptops and landscape tablets: still side by side, with a narrower photo. */
+@media (max-width: 1199px) {
+  .slide {
+    gap: var(--omp-space-2xl);
+  }
+
+  .visual {
+    flex-basis: 44%;
+  }
+}
+
+/* Portrait tablets: copy above, photo fills the rest of the screen. */
+@media (max-width: 959px) {
+  .slide {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--omp-space-xl);
+    padding-block: var(--omp-space-xl) var(--omp-space-md);
+  }
+
+  .copy {
+    flex: none;
+  }
+
+  .visual {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 200px;
+  }
+
+  .photo {
+    flex: 1;
+    height: auto;
+    min-height: 200px;
+    transform: rotate(0.75deg);
+  }
+
+  .priceCard {
+    bottom: var(--omp-space-md);
+    left: var(--omp-space-md);
+  }
+
+  .sparkA {
+    top: -16px;
+    left: -10px;
+  }
+
+  .sparkB {
+    right: -8px;
+  }
+}
+
+/* Phones: photo first, then headline and buttons. */
 @media (max-width: 767px) {
-  /* Phones: photo first, then headline and buttons (mobile simplification, 2026-12-05). */
-  .inner {
-    gap: var(--omp-space-lg);
-    padding-block: var(--omp-space-md) var(--omp-space-xl);
+  .hero {
+    --hero-header: var(--omp-header-full, 115px);
+  }
+
+  .slide {
+    gap: var(--omp-space-md);
+    padding-block: var(--omp-space-md);
+  }
+
+  .copy {
+    gap: var(--omp-space-sm);
   }
 
   .visual {
     order: -1;
-  }
-
-  .copy {
-    gap: var(--omp-space-md);
+    min-height: 150px;
   }
 
   .photo {
-    height: 240px;
+    min-height: 150px;
     border-width: 3px;
     border-radius: var(--omp-radius-xl);
     box-shadow: 6px 6px 0 var(--omp-color-bg-inverse);
     transform: none;
   }
 
+  .priceCard {
+    min-width: 0;
+    padding: var(--omp-space-xs) var(--omp-space-sm);
+  }
+
   .spark {
     display: none;
   }
 
-  .priceCard {
-    width: 200px;
-    padding: var(--omp-space-sm);
+  .ctas {
+    margin-top: 0;
   }
 
   .ctas > * {
     flex: 1 1 100%;
   }
+
+  .controls {
+    padding-bottom: var(--omp-space-md);
+  }
 }
 
-/* Motion: the hero photo settles in from slightly zoomed. */
-.photo[data-motion="settle"] img {
-  animation: global(omp-settle) var(--omp-duration-slow) var(--omp-ease-out) both;
-  animation-duration: 700ms;
+/* Short screens: the paragraph gives way so the headline and buttons stay in the first screen. */
+@media (max-height: 760px) and (min-width: 768px) {
+  .lead {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide .copy,
+  .dot {
+    transition: none;
+  }
+
+  .slide[data-active="true"] .photo img {
+    animation: none;
+  }
 }

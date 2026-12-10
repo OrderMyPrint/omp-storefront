@@ -1,8 +1,13 @@
+"use client";
+
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button/Button";
-import { CheckList } from "@/components/ui/CheckList/CheckList";
+import { CatalogueImage } from "@/components/catalogue/CatalogueImage";
+import { useCatalogue } from "@/components/catalogue/CatalogueProvider";
 import { routes } from "@/config/site";
+import { cx } from "@/lib/cx";
 import type { HeroBlock } from "@/lib/content";
 import styles from "./Hero.module.css";
 
@@ -12,106 +17,235 @@ const fallback: HeroBlock = {
   overline: "Premium & professional printing",
   heading: "Print that makes your brand look its best.",
   body: "Visiting cards, letter pads, envelopes, brochures, stickers, DTF transfers and corporate T-shirts — configured online with a transparent price before you order.",
-  points: [
-    "Instant, server-verified price preview",
-    "Upload PDF, PNG, JPEG, SVG or CorelDRAW (CDR)",
-    "Bulk & corporate quotations with GST invoices",
-  ],
+  points: [],
   primary: { label: "Shop products", href: routes.products, external: false },
   secondary: { label: "Get a bulk quote", href: routes.quote, external: false },
   image: {
     url: "/images/hero.png",
-    alt: "An Order My Print brand kit: letterhead, envelope, visiting cards, round stickers, a tri-fold brochure and a printed T-shirt",
+    alt: "Printed visiting cards, letterheads, envelopes and round stickers in a matching navy and magenta design",
     width: 1152,
     height: 928,
   },
-  note: "Every file is reviewed by our pre-press team before printing.",
 };
 
-/** The last three words of a longer headline get the logo-spectrum highlight. */
+/** Six seconds a slide: time to read the headline and the button. */
+const INTERVAL = 6000;
+
+type Slide = {
+  key: string;
+  overline?: string;
+  heading: string;
+  body?: string;
+  primary: { label: string; href: string } | null;
+  secondary: { label: string; href: string } | null;
+  image: { src: string; alt: string; catalogue: boolean } | null;
+  tag: { label: string; value: string; note?: string } | null;
+};
+
+/** Spectrum highlight: the last three words of a long headline, or the last word of a short one. */
 function splitHeading(heading: string): [string, string] {
   const words = heading.trim().split(/\s+/);
-  if (words.length < 5) return [heading, ""];
-  return [words.slice(0, -3).join(" ") + " ", words.slice(-3).join(" ")];
+  if (words.length < 2) return [heading, ""];
+  const n = words.length >= 5 ? 3 : 1;
+  return [words.slice(0, -n).join(" ") + " ", words.slice(-n).join(" ")];
 }
 
 /**
- * Figma SF-HOME-01 · Hero (v2, docs/approvals/homepage-v2-approval.md): dotted navy band, spectrum
- * highlight, framed photo with a hard shadow and pill buttons. Content: Website content › Home › Hero.
+ * Figma SF-HOME-01 · Hero slider (docs/approvals/homepage-v2-approval.md). Slide 1 is the hero from
+ * Website content › Home › Hero; the others come from the live catalogue — one per category, with
+ * its photo and the lowest "From" price in it. Header + hero fill the first screen.
  */
 export function Hero({ block = fallback }: { block?: HeroBlock }) {
-  const [lead, highlight] = splitHeading(block.heading);
-  return (
-    <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={`container ${styles.inner}`}>
-        <div className={styles.copy}>
-          {block.overline ? (
-            <p className={`t-overline omp-enter ${styles.overline}`} data-edit-field="overline">
-              {block.overline}
-            </p>
-          ) : null}
-          <h1
-            id="hero-title"
-            className={`t-display-xl omp-enter ${styles.title}`}
-            style={{ "--omp-enter-delay": "80ms" } as React.CSSProperties}
-            data-edit-field="heading"
-          >
-            {lead}
-            {highlight ? <span className={styles.highlight}>{highlight}</span> : null}
-          </h1>
-          {block.body ? (
-            <p className={`t-body-l ${styles.lead} omp-hide-phone`} data-edit-field="body">
-              {block.body}
-            </p>
-          ) : null}
-          {block.points.length ? (
-            <div className="omp-hide-phone">
-              <CheckList items={block.points} tone="inverse" />
-            </div>
-          ) : null}
-          <div className={`omp-enter ${styles.ctas}`} style={{ "--omp-enter-delay": "240ms" } as React.CSSProperties}>
-            {block.primary ? (
-              <Button href={block.primary.href} variant="pop" icon={ArrowRight}>
-                {block.primary.label}
-              </Button>
-            ) : null}
-            {block.secondary ? (
-              <Button href={block.secondary.href} variant="popLight">
-                {block.secondary.label}
-              </Button>
-            ) : null}
-          </div>
-          {block.note ? <p className={`t-body-s ${styles.note} omp-hide-phone`}>{block.note}</p> : null}
-        </div>
+  const { categories, products } = useCatalogue();
 
-        {block.image ? (
-          <div className={styles.visual}>
-            <span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
-              ✦
-            </span>
-            <span className={`${styles.spark} ${styles.sparkB}`} aria-hidden="true">
-              ✦
-            </span>
-            <div className={styles.photo} data-motion="settle">
-              <Image
-                src={block.image.url}
-                alt={block.image.alt}
-                fill
-                priority
-                sizes="(max-width: 1199px) 100vw, 600px"
-              />
-            </div>
+  const slides: Slide[] = [
+    {
+      key: "hero",
+      overline: block.overline,
+      heading: block.heading,
+      body: block.body,
+      primary: block.primary,
+      secondary: block.secondary,
+      image: block.image ? { src: block.image.url, alt: block.image.alt, catalogue: false } : null,
+      tag: { label: "Visiting cards · 500 pcs", value: "₹1,652.00", note: "incl. GST · price preview" },
+    },
+    ...categories.slice(0, 4).map((category): Slide => {
+      const cheapest = products
+        .filter((product) => product.category === category.slug)
+        .sort((a, b) => a.startingPrice - b.startingPrice)[0];
+      return {
+        key: category.slug,
+        overline: category.summary,
+        heading: category.name,
+        body: category.lead,
+        primary: { label: `Shop ${category.name}`, href: routes.category(category.slug) },
+        secondary: null,
+        image: { src: category.image, alt: "", catalogue: true },
+        tag: cheapest ? { label: cheapest.name, value: `From ${cheapest.fromPrice}` } : null,
+      };
+    }),
+  ];
+
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false); // the visitor pressed pause
+  const [held, setHeld] = useState(false); // pointer over it or keyboard focus inside
+  const [reduced, setReduced] = useState(true); // no autoplay until we know motion is welcome
+  const touchX = useRef<number | null>(null);
+  const count = slides.length;
+
+  const go = useCallback((index: number) => setActive((index + count) % count), [count]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  const playing = count > 1 && !paused && !held && !reduced;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState === "visible") go(active + 1);
+    }, INTERVAL);
+    return () => window.clearTimeout(timer);
+  }, [playing, active, go]);
+
+  return (
+    <section
+      className={styles.hero}
+      aria-roledescription="carousel"
+      aria-label="Featured"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
+      onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
+      onTouchEnd={(e) => {
+        const start = touchX.current;
+        const end = e.changedTouches[0]?.clientX;
+        touchX.current = null;
+        if (start == null || end == null || Math.abs(end - start) < 50) return;
+        go(active + (end < start ? 1 : -1));
+      }}
+    >
+      <div className={styles.slides}>
+        {slides.map((slide, index) => {
+          const current = index === active;
+          const [lead, highlight] = splitHeading(slide.heading);
+          const Heading = index === 0 ? "h1" : "h2";
+          return (
             <div
-              className={`omp-enter ${styles.priceCard}`}
-              style={{ "--omp-enter-delay": "500ms" } as React.CSSProperties}
+              key={slide.key}
+              className={cx("container", styles.slide)}
+              data-active={current}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${count}`}
+              aria-hidden={!current}
+              inert={!current}
             >
-              <p className="t-label-s">Visiting cards · 500 pcs</p>
-              <p className={`t-price-m ${styles.price}`}>₹1,652.00</p>
-              <p className="t-body-xs">incl. GST · price preview</p>
+              <div className={styles.copy}>
+                {slide.overline ? (
+                  <p className={`t-overline ${styles.overline}`} data-edit-field={index === 0 ? "overline" : undefined}>
+                    {slide.overline}
+                  </p>
+                ) : null}
+                <Heading
+                  id={index === 0 ? "hero-title" : undefined}
+                  className={`t-display-xl ${styles.title}`}
+                  data-edit-field={index === 0 ? "heading" : undefined}
+                >
+                  {lead}
+                  {highlight ? <span className={styles.highlight}>{highlight}</span> : null}
+                </Heading>
+                {slide.body ? (
+                  <p
+                    className={`t-body-l ${styles.lead} omp-hide-phone`}
+                    data-edit-field={index === 0 ? "body" : undefined}
+                  >
+                    {slide.body}
+                  </p>
+                ) : null}
+                <div className={styles.ctas}>
+                  {slide.primary ? (
+                    <Button href={slide.primary.href} variant="pop" icon={ArrowRight}>
+                      {slide.primary.label}
+                    </Button>
+                  ) : null}
+                  {slide.secondary ? (
+                    <Button href={slide.secondary.href} variant="popLight">
+                      {slide.secondary.label}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+
+              {slide.image ? (
+                <div className={styles.visual}>
+                  <span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
+                    ✦
+                  </span>
+                  <span className={`${styles.spark} ${styles.sparkB}`} aria-hidden="true">
+                    ✦
+                  </span>
+                  <div className={styles.photo}>
+                    {slide.image.catalogue ? (
+                      <CatalogueImage
+                        src={slide.image.src}
+                        alt={slide.image.alt}
+                        fill
+                        sizes="(max-width: 1199px) 100vw, 600px"
+                      />
+                    ) : (
+                      <Image
+                        src={slide.image.src}
+                        alt={slide.image.alt}
+                        fill
+                        priority={index === 0}
+                        sizes="(max-width: 1199px) 100vw, 600px"
+                      />
+                    )}
+                  </div>
+                  {slide.tag ? (
+                    <div className={styles.priceCard}>
+                      <p className="t-label-s">{slide.tag.label}</p>
+                      <p className={`t-price-m ${styles.price}`}>{slide.tag.value}</p>
+                      {slide.tag.note ? <p className="t-body-xs">{slide.tag.note}</p> : null}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
-          </div>
-        ) : null}
+          );
+        })}
       </div>
+
+      {count > 1 ? (
+        <div className={cx("container", styles.controls)}>
+          <div className={styles.dots}>
+            {slides.map((slide, index) => (
+              <button
+                key={slide.key}
+                type="button"
+                className={styles.dot}
+                aria-current={index === active}
+                aria-label={`Show slide ${index + 1} of ${count}`}
+                onClick={() => go(index)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className={styles.pause}
+            aria-label={paused ? "Play slides" : "Pause slides"}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

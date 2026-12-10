@@ -24,6 +24,8 @@ export function HeaderScroll() {
       // On phones the header scrolls away with the page, so nothing needs to clear it.
       const sticky = getComputedStyle(header).position === "sticky";
       root.style.setProperty("--omp-header-height", sticky ? `${header.offsetHeight - collapse}px` : "0px");
+      // The whole header as first seen (all breakpoints) — the homepage hero fills the rest of the screen.
+      root.style.setProperty("--omp-header-full", `${header.offsetHeight}px`);
       onScroll();
     };
     const onScroll = () => {
