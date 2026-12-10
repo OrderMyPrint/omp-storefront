@@ -15,17 +15,17 @@ const fallback: GalleryBlock = {
       image: { url: "/images/idea-cafe.png", alt: "Menus, cards and stickers for cafés", width: 1200, height: 896 },
     },
     {
-      caption: "Stickers and inserts for online brands",
+      caption: "A printed mailer box, sticker seal and insert card for online brands",
       image: {
         url: "/images/idea-packaging.png",
-        alt: "Stickers and inserts for online brands",
+        alt: "A printed mailer box, sticker seal and insert card for online brands",
         width: 1200,
         height: 896,
       },
     },
     {
-      caption: "Printed T-shirts for teams and events",
-      image: { url: "/images/idea-team.png", alt: "Printed T-shirts for teams and events", width: 1200, height: 896 },
+      caption: "Printed T-shirts and ID cards for teams and events",
+      image: { url: "/images/idea-team.png", alt: "Printed T-shirts and ID cards for teams and events", width: 1200, height: 896 },
     },
   ],
 };

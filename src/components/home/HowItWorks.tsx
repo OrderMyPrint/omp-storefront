@@ -28,7 +28,7 @@ const fallback: StepsBlock = {
   cta: { label: "Start configuring", href: routes.products, external: false },
   image: {
     url: "/images/process.png",
-    alt: "A press operator checking a printed sheet against the approved proof",
+    alt: "A proof sheet of visiting cards with crop marks and colour patches, ready to check against the approved design",
     width: 1152,
     height: 928,
   },

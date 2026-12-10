@@ -21,7 +21,7 @@ const fallback: CtaBandBlock = {
   secondary: { label: "How quotes work", href: routes.help, external: false },
   image: {
     url: "/images/bulk-kit.png",
-    alt: "A branded corporate welcome kit with T-shirts, visiting cards, letterheads and stickers",
+    alt: "Stacks of branded letterheads, envelopes, visiting cards, brochures, flyers and stickers",
     width: 1264,
     height: 848,
   },

@@ -40,7 +40,7 @@ export default async function AboutPage() {
           <div className={styles.heroImage}>
             <Image
               src="/images/process.png"
-              alt="A press operator checking a printed sheet against the approved proof"
+              alt="A proof sheet of visiting cards with crop marks and colour patches, ready to check against the approved design"
               fill
               priority
               sizes="(max-width: 1199px) 100vw, 600px"

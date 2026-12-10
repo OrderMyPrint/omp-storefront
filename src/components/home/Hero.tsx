@@ -21,7 +21,7 @@ const fallback: HeroBlock = {
   secondary: { label: "Get a bulk quote", href: routes.quote, external: false },
   image: {
     url: "/images/hero.png",
-    alt: "Printed visiting cards, letterheads, envelopes and round stickers in a matching navy and magenta design",
+    alt: "An Order My Print brand kit: letterhead, envelope, visiting cards, round stickers, a tri-fold brochure and a printed T-shirt",
     width: 1152,
     height: 928,
   },
