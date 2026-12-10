@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { FaqBrowser } from "@/components/help/FaqBrowser";
 import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
@@ -34,6 +35,10 @@ export default async function HelpPage() {
           title={page?.title ?? "Frequently asked questions"}
           lead={page?.lead ?? "Answers about ordering, artwork, delivery, payments and bulk quotations."}
         />
+        {/* Track order left the header (docs/approvals/header-menu-approval.md); it stays one tap away here. */}
+        <p className="t-body-m">
+          Placed an order? <Link href={routes.track}>Track your order</Link> with your order number and mobile number.
+        </p>
         <FaqBrowser groups={groups} />
         {cta ? (
           cta.primary ? (

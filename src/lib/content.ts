@@ -165,7 +165,18 @@ export type ContentPage = {
 };
 
 export type NavLinkOut = ResolvedLink & { label: string; newTab: boolean; mobile: boolean };
+export type MainMenuItem =
+  | ({ kind: "link" } & NavLinkOut)
+  | {
+      kind: "categories";
+      label: string;
+      mobile: boolean;
+      categories: { slug: string; name: string; href: string; products: { name: string; href: string }[] }[];
+    };
+
 export type Navigation = {
+  /** One-row header menu (docs/approvals/header-menu-approval.md). Missing on older API versions. */
+  main?: MainMenuItem[];
   utility: NavLinkOut[];
   categoryBar: { categories: { slug: string; name: string; href: string }[]; quote: NavLinkOut | null };
   footer: { title: string; links: NavLinkOut[] }[];
