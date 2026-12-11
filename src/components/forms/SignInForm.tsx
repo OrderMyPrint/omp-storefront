@@ -16,7 +16,7 @@ export function SignInForm() {
 
   return (
     <form
-      className={styles.card}
+      className={`${styles.card} ${styles.authCard}`}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -29,9 +29,18 @@ export function SignInForm() {
         setSubmitted(true);
       }}
     >
+      <ol className={styles.steps} aria-label="Two steps">
+        <li aria-current="step">
+          <span>1</span> Mobile number
+        </li>
+        <li>
+          <span>2</span> Enter OTP
+        </li>
+      </ol>
       <h2 className="t-h3">Sign in or create an account</h2>
       <p className="t-body-m">
-        We&apos;ll send a one-time password (OTP) to your mobile. There&apos;s no password to remember.
+        We&apos;ll send a one-time password (OTP) to your mobile. There&apos;s no password to remember — new here? Your
+        account is created when you verify.
       </p>
       <TextField
         label="Mobile number"

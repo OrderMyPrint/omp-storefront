@@ -74,3 +74,59 @@
     justify-self: end;
   }
 }
+
+/* SF-AUTH-01 · Sign-in card: a little more presence than other forms. */
+.authCard {
+  gap: var(--omp-space-lg);
+  padding: var(--omp-space-2xl) var(--omp-space-xl);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 48px -16px rgb(16 40 72 / 0.22),
+    var(--omp-elevation-2);
+}
+
+.steps {
+  display: flex;
+  gap: var(--omp-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps li {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  background: var(--omp-color-bg-subtle);
+  color: var(--omp-color-text-secondary);
+}
+
+.steps li[aria-current="step"] {
+  background: var(--omp-color-brand-navy);
+  color: #fff;
+}
+
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--omp-color-brand-navy);
+  font-size: 12px;
+}
+
+.steps li[aria-current="step"] span {
+  background: var(--omp-color-brand-yellow);
+}
+
+@media (max-width: 559px) {
+  .authCard {
+    padding: var(--omp-space-lg) var(--omp-space-md);
+  }
+}

@@ -12,7 +12,10 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The footer always reaches the bottom of the screen, however short the page. */
 body {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   min-height: 100vh;
   background: var(--omp-color-bg-canvas);
@@ -359,4 +362,8 @@ body:has([data-sticky-hero]) > footer {
 
 :where([data-sticky-hero] ~ *, .omp-section:has(> [data-sticky-hero]) ~ *) {
   background-color: var(--omp-color-bg-canvas);
+}
+
+body > main {
+  flex: 1 0 auto;
 }
