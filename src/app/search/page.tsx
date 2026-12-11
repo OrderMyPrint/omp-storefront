@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ProductCard } from "@/components/catalogue/ProductCard/ProductCard";
 import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
 import { Button } from "@/components/ui/Button/Button";
 import { routes } from "@/config/site";
-import { getProducts } from "@/lib/catalogue";
+import { getProduct, getProducts } from "@/lib/catalogue";
 import type { ListedProduct } from "@/lib/catalogue-map";
+import { productNamedIn, selectionQuery, selectionsFromSearch } from "@/lib/searchMatch";
 import listing from "../listing.module.css";
 import styles from "./page.module.css";
 
@@ -40,10 +42,24 @@ async function search(query: string): Promise<ListedProduct[]> {
     .map((hit) => hit.product);
 }
 
-/** SF-SRCH-01 · Search results. */
+/** A product's page link with the options the search names already chosen (`?finish=matte`). */
+async function linkFor(slug: string, query: string): Promise<string> {
+  const product = await getProduct(slug);
+  return routes.product(slug) + (product ? selectionQuery(selectionsFromSearch(query, product)) : "");
+}
+
+/**
+ * SF-SRCH-01 · Search results. A search that names one product in full ("matte lamination
+ * visiting cards") opens that product with the options it names already chosen
+ * (docs/approvals/search-preselect-approval.md); other searches list the matches.
+ */
 export default async function SearchPage({ searchParams }: Props) {
   const query = ((await searchParams).q ?? "").trim().slice(0, 100);
+  const named = query ? productNamedIn(query, await getProducts()) : null;
+  if (named) redirect(await linkFor(named.slug, query));
+
   const results = await search(query);
+  const links = await Promise.all(results.map((product) => linkFor(product.slug, query)));
 
   return (
     <>
@@ -59,9 +75,9 @@ export default async function SearchPage({ searchParams }: Props) {
         />
         {results.length ? (
           <ul className={styles.grid}>
-            {results.map((product) => (
+            {results.map((product, index) => (
               <li key={product.slug} className={styles.cell}>
-                <ProductCard product={product} />
+                <ProductCard product={product} href={links[index]} />
               </li>
             ))}
           </ul>

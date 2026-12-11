@@ -11,9 +11,11 @@ export type CardProduct = Pick<
   "slug" | "name" | "category" | "categoryName" | "summary" | "image" | "fromPrice" | "turnaround"
 >;
 
-/** Figma "Product Card": image, category, name, summary, "From" price, turnaround, CTA. */
-export function ProductCard({ product }: { product: CardProduct }) {
-  const href = routes.product(product.slug);
+/**
+ * Figma "Product Card": image, category, name, summary, "From" price, turnaround, CTA.
+ * `href` overrides the product link, e.g. to open it with options chosen by a search.
+ */
+export function ProductCard({ product, href = routes.product(product.slug) }: { product: CardProduct; href?: string }) {
   return (
     <article className={styles.card}>
       <Link href={href} className={styles.media} tabIndex={-1} aria-hidden="true">

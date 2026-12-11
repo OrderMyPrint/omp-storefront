@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Eye, Minus, Plus, Receipt, ShieldCheck, ShoppingCart } from "lucide-react";
 import { Alert } from "@/components/ui/Alert/Alert";
@@ -12,7 +12,8 @@ import { addCartItem } from "@/lib/serverCart";
 import { cx } from "@/lib/cx";
 import { formatINR, formatQuantity } from "@/lib/format";
 import { coloursApply, defaultConfiguration, priceConfiguration, type Configuration } from "@/lib/pricing";
-import { blockedOptions, ruleErrors } from "@/lib/rules";
+import { blockedOptions, brokenRules, ruleErrors } from "@/lib/rules";
+import { selectionsFromParams } from "@/lib/searchMatch";
 import { previewRequest, usePricePreview } from "@/lib/usePricePreview";
 import { ArtworkUpload, type ArtworkState } from "./ArtworkUpload";
 import { TierTable } from "./TierTable";
@@ -69,6 +70,26 @@ export function Configurator({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+
+  // Options named in the link (e.g. from a search for "matte lamination visiting cards":
+  // ?finish=matte) replace the defaults, one by one, unless one would break an option rule.
+  // Read after the first render so the page itself stays static.
+  useEffect(() => {
+    const wanted = selectionsFromParams(new URLSearchParams(window.location.search), product.steps);
+    if (!Object.keys(wanted).length) return;
+    setConfig((current) => {
+      let selections = current.selections;
+      const colours = { ...current.colours };
+      for (const [step, value] of Object.entries(wanted)) {
+        const next = { ...selections, [step]: value };
+        if (brokenRules(product.rules ?? [], next).length > brokenRules(product.rules ?? [], selections).length)
+          continue;
+        selections = next;
+        if (Array.isArray(value)) value.forEach((id) => (colours[id] = colours[id] ?? 1));
+      }
+      return { ...current, selections, colours };
+    });
+  }, [product]);
 
   const local = useMemo(() => priceConfiguration(product, config), [product, config]);
   const preview = usePricePreview(product, config);
