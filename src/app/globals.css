@@ -337,3 +337,26 @@ html {
 .omp-fold-in {
   animation: omp-fold-open var(--omp-duration-standard) var(--omp-ease-out) both;
 }
+
+/*
+ * Homepage hero stays pinned under the header while the sections after it slide up over it
+ * (Director, 2026-12-11). The hero (or its section wrapper) sticks; everything after it — and the
+ * footer — sits on a higher layer with an opaque background. :where() keeps the background below
+ * the visual-editor presets above.
+ */
+.omp-section:has(> [data-sticky-hero]) {
+  position: sticky;
+  top: var(--omp-header-height, 0px);
+  z-index: 0;
+}
+
+[data-sticky-hero] ~ *,
+.omp-section:has(> [data-sticky-hero]) ~ *,
+body:has([data-sticky-hero]) > footer {
+  position: relative;
+  z-index: 1;
+}
+
+:where([data-sticky-hero] ~ *, .omp-section:has(> [data-sticky-hero]) ~ *) {
+  background-color: var(--omp-color-bg-canvas);
+}

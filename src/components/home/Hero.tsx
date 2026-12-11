@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button/Button";
 import { CatalogueImage } from "@/components/catalogue/CatalogueImage";
@@ -38,7 +38,7 @@ type Slide = {
   body?: string;
   primary: { label: string; href: string } | null;
   secondary: { label: string; href: string } | null;
-  image: { src: string; alt: string; catalogue: boolean } | null;
+  image: { src: string; alt: string; catalogue: boolean; ratio: number } | null;
   tag: { label: string; value: string; note?: string } | null;
 };
 
@@ -47,6 +47,9 @@ type Slide = {
  * planets, a droplet with big floating drops, an arch with ripples, and a rocking card with confetti.
  */
 const FRAMES = ["blob", "orbit", "drop", "arch", "confetti"] as const;
+
+/** Each slide's background: its own gradient and pattern (Director, 2026-12-11). */
+const BACKDROPS = ["ink", "ocean", "berry", "violet", "teal"] as const;
 type Frame = (typeof FRAMES)[number];
 
 /** Decorations around the photo; purely visual. */
@@ -99,7 +102,14 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
       body: block.body,
       primary: block.primary,
       secondary: block.secondary,
-      image: block.image ? { src: block.image.url, alt: block.image.alt, catalogue: false } : null,
+      image: block.image
+        ? {
+            src: block.image.url,
+            alt: block.image.alt,
+            catalogue: false,
+            ratio: block.image.width && block.image.height ? block.image.width / block.image.height : 4 / 3,
+          }
+        : null,
       tag: { label: "Visiting cards · 500 pcs", value: "₹1,652.00", note: "incl. GST · price preview" },
     },
     ...categories.slice(0, 4).map((category): Slide => {
@@ -113,13 +123,20 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
         body: category.lead,
         primary: { label: `Shop ${category.name}`, href: routes.category(category.slug) },
         secondary: null,
-        image: { src: category.image, alt: "", catalogue: true },
+        image: { src: category.image, alt: "", catalogue: true, ratio: 16 / 9 },
         tag: cheapest ? { label: cheapest.name, value: `From ${cheapest.fromPrice}` } : null,
       };
     }),
   ];
 
   const [active, setActive] = useState(0);
+  // Each photo's real width ÷ height, so its frame matches it and nothing is cropped.
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const measure = useCallback((key: string, img: HTMLImageElement) => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    setRatios((current) => (current[key] === ratio ? current : { ...current, [key]: ratio }));
+  }, []);
   const [paused, setPaused] = useState(false); // the visitor pressed pause
   const [held, setHeld] = useState(false); // pointer over it or keyboard focus inside
   const [reduced, setReduced] = useState(true); // no autoplay until we know motion is welcome
@@ -150,6 +167,7 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
       className={styles.hero}
       aria-roledescription="carousel"
       aria-label="Featured"
+      data-sticky-hero=""
       data-paused={paused || reduced}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
@@ -164,6 +182,18 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
         go(active + (end < start ? 1 : -1));
       }}
     >
+      {/* Each slide has its own gradient and pattern behind it; they cross-fade with the slides. */}
+      <div className={styles.backdrops} aria-hidden="true">
+        {slides.map((slide, index) => (
+          <div
+            key={slide.key}
+            className={styles.backdrop}
+            data-bg={BACKDROPS[index % BACKDROPS.length]}
+            data-active={index === active}
+          />
+        ))}
+      </div>
+
       <div className={styles.slides}>
         {slides.map((slide, index) => {
           const current = index === active;
@@ -220,23 +250,37 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
                 <div className={styles.visual} data-frame={FRAMES[index % FRAMES.length]}>
                   <div className={styles.frame}>
                     <FrameDecor frame={FRAMES[index % FRAMES.length]} />
+                    {/* The frame itself: animated shape, filled with a soft blurred copy of the photo; the
+                        whole photo sits inside it, at its own proportions, so nothing is cut off. */}
                     <div className={styles.photo}>
                       {slide.image.catalogue ? (
-                        <CatalogueImage
-                          src={slide.image.src}
-                          alt={slide.image.alt}
-                          fill
-                          sizes="(max-width: 1199px) 100vw, 600px"
-                        />
+                        <CatalogueImage src={slide.image.src} alt="" fill sizes="300px" className={styles.fill} />
                       ) : (
-                        <Image
-                          src={slide.image.src}
-                          alt={slide.image.alt}
-                          fill
-                          priority={index === 0}
-                          sizes="(max-width: 1199px) 100vw, 600px"
-                        />
+                        <Image src={slide.image.src} alt="" fill sizes="300px" className={styles.fill} />
                       )}
+                      <div
+                        className={styles.pic}
+                        style={{ "--ratio": ratios[slide.key] ?? slide.image.ratio } as CSSProperties}
+                      >
+                        {slide.image.catalogue ? (
+                          <CatalogueImage
+                            src={slide.image.src}
+                            alt={slide.image.alt}
+                            fill
+                            sizes="(max-width: 1199px) 90vw, 480px"
+                            onLoad={(e) => measure(slide.key, e.currentTarget)}
+                          />
+                        ) : (
+                          <Image
+                            src={slide.image.src}
+                            alt={slide.image.alt}
+                            fill
+                            priority={index === 0}
+                            sizes="(max-width: 1199px) 90vw, 480px"
+                            onLoad={(e) => measure(slide.key, e.currentTarget)}
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                   {slide.tag ? (
