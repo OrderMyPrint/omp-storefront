@@ -611,9 +611,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .slides,
-  .controls,
-  .hero::after {
+  .controls {
     animation: none;
+  }
+
+  /* Without its animation the dim layer would cover the hero at full strength. */
+  .hero::after {
+    display: none;
   }
 
   .slide,
