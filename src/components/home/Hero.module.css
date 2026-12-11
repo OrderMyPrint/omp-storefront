@@ -216,56 +216,38 @@
 }
 
 /*
- * The frame is the photo's space; .photo is the shaped, animated frame inside it. The frame is filled with a soft,
- * blurred copy of the photo, and the whole photo (.pic) sits inside at its own proportions (--ratio, measured when it
- * loads), scaled by --k so it stays clear of the frame's curves. Nothing is cropped.
+ * The frame is the photo's space. .photo is the shaped, animated frame: it takes the photo's own proportions
+ * (--ratio, measured when the photo loads), as large as fits, and the photo covers it edge to edge. Only the
+ * frame's rounded corners trim it.
  */
 .frame {
   position: relative;
   height: clamp(300px, calc(var(--hero-space) - 200px), 540px);
   container-type: size;
-  --d: min(100cqw, 100cqh);
+  --w: min(94cqw, calc(94cqh * var(--ratio, 1.333)));
+  --h: calc(var(--w) / var(--ratio, 1.333));
 }
 
 .photo {
   position: absolute;
   z-index: 1;
   inset: 0;
+  width: var(--w);
+  height: var(--h);
+  margin: auto;
   overflow: hidden;
   border: 4px solid var(--omp-color-bg-inverse);
   border-radius: 28px;
   background: var(--omp-color-bg-subtle);
   box-shadow: 10px 10px 0 var(--omp-color-bg-inverse);
-  container-type: size;
-  --k: 0.86;
-  --y: 50%;
 }
 
-.fill {
-  object-fit: cover;
-  opacity: 0.9;
-  filter: blur(14px) saturate(1.15);
-  transform: scale(1.15);
-}
-
-.pic {
-  position: absolute;
-  top: var(--y);
-  left: 50%;
-  width: min(calc(var(--k) * 100cqw), calc(var(--k) * 100cqh * var(--ratio, 1.333)));
-  aspect-ratio: var(--ratio, 1.333);
-  overflow: hidden;
-  border-radius: 14px;
-  box-shadow: 0 12px 28px rgb(5 13 28 / 0.35);
-  transform: translate(-50%, -50%);
-}
-
-.pic img {
+.photo img {
   object-fit: cover;
 }
 
 /* Motion: the active photo settles in from slightly zoomed. */
-.slide[data-active="true"] .pic img {
+.slide[data-active="true"] .photo img {
   animation: global(omp-settle) 700ms var(--omp-ease-out) both;
 }
 
@@ -285,7 +267,6 @@
 
 /* 1 · Blob: the photo slowly changes shape; sparkles twinkle; a bubble floats. */
 [data-frame="blob"] .photo {
-  --k: 0.72;
   animation: hero-blob 12s ease-in-out infinite alternate;
 }
 
@@ -329,36 +310,32 @@
   }
 }
 
-/* 2 · Orbit: a round frame with planets circling it on two rings. */
+/* 2 · Orbit: an oval photo with planets circling it on two rings. */
+[data-frame="orbit"] .frame {
+  --w: min(88cqw, calc(88cqh * var(--ratio, 1.333)));
+}
+
 [data-frame="orbit"] .photo {
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  width: var(--d);
-  height: var(--d);
-  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-radius: 50%;
-  --k: 0.76;
 }
 
 .ring {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--size);
-  height: var(--size);
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  inset: 0;
+  width: calc(var(--w) + var(--gap));
+  height: calc(var(--h) + var(--gap));
+  margin: auto;
   border-radius: 50%;
 }
 
 .ringA {
-  --size: calc(var(--d) + 52px);
+  --gap: 44px;
   border: 2px dashed rgb(255 255 255 / 0.4);
   animation: hero-spin 30s linear infinite;
 }
 
 .ringB {
-  --size: calc(var(--d) + 108px);
+  --gap: 92px;
   border: 2px dotted rgb(255 255 255 / 0.25);
   animation: hero-spin 46s linear infinite reverse;
 }
@@ -397,8 +374,7 @@
 
 /* 3 · Drop: a droplet-shaped photo with big drops floating around it. */
 [data-frame="drop"] .photo {
-  border-radius: 14px 50% 50% 50%;
-  --k: 0.72;
+  border-radius: 14px 40% 40% 40%;
   animation: hero-drop 7s ease-in-out infinite alternate;
 }
 
@@ -437,15 +413,13 @@
 
 @keyframes hero-drop {
   to {
-    border-radius: 28px 46% 54% 48%;
+    border-radius: 28px 36% 44% 38%;
   }
 }
 
 /* 4 · Arch: an arch-shaped photo with ripples spreading from its corner. */
 [data-frame="arch"] .photo {
-  border-radius: 999px 999px 28px 28px;
-  --k: 0.74;
-  --y: 58%;
+  border-radius: 50% 50% 28px 28px / 46% 46% 28px 28px;
 }
 
 [data-frame="arch"] .bit {
@@ -779,12 +753,8 @@
     border-radius: var(--omp-radius-xl);
   }
 
-  .pic {
-    border-radius: 10px;
-  }
-
   .ringA {
-    --size: calc(var(--d) + 30px);
+    --gap: 26px;
   }
 
   .decor {

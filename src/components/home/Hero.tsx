@@ -248,39 +248,30 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
 
               {slide.image ? (
                 <div className={styles.visual} data-frame={FRAMES[index % FRAMES.length]}>
-                  <div className={styles.frame}>
+                  <div
+                    className={styles.frame}
+                    style={{ "--ratio": ratios[slide.key] ?? slide.image.ratio } as CSSProperties}
+                  >
                     <FrameDecor frame={FRAMES[index % FRAMES.length]} />
-                    {/* The frame itself: animated shape, filled with a soft blurred copy of the photo; the
-                        whole photo sits inside it, at its own proportions, so nothing is cut off. */}
                     <div className={styles.photo}>
                       {slide.image.catalogue ? (
-                        <CatalogueImage src={slide.image.src} alt="" fill sizes="300px" className={styles.fill} />
+                        <CatalogueImage
+                          src={slide.image.src}
+                          alt={slide.image.alt}
+                          fill
+                          sizes="(max-width: 1199px) 90vw, 540px"
+                          onLoad={(e) => measure(slide.key, e.currentTarget)}
+                        />
                       ) : (
-                        <Image src={slide.image.src} alt="" fill sizes="300px" className={styles.fill} />
+                        <Image
+                          src={slide.image.src}
+                          alt={slide.image.alt}
+                          fill
+                          priority={index === 0}
+                          sizes="(max-width: 1199px) 90vw, 540px"
+                          onLoad={(e) => measure(slide.key, e.currentTarget)}
+                        />
                       )}
-                      <div
-                        className={styles.pic}
-                        style={{ "--ratio": ratios[slide.key] ?? slide.image.ratio } as CSSProperties}
-                      >
-                        {slide.image.catalogue ? (
-                          <CatalogueImage
-                            src={slide.image.src}
-                            alt={slide.image.alt}
-                            fill
-                            sizes="(max-width: 1199px) 90vw, 480px"
-                            onLoad={(e) => measure(slide.key, e.currentTarget)}
-                          />
-                        ) : (
-                          <Image
-                            src={slide.image.src}
-                            alt={slide.image.alt}
-                            fill
-                            priority={index === 0}
-                            sizes="(max-width: 1199px) 90vw, 480px"
-                            onLoad={(e) => measure(slide.key, e.currentTarget)}
-                          />
-                        )}
-                      </div>
                     </div>
                   </div>
                   {slide.tag ? (
