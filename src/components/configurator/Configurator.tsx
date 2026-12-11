@@ -13,7 +13,7 @@ import { cx } from "@/lib/cx";
 import { formatINR, formatQuantity } from "@/lib/format";
 import { coloursApply, defaultConfiguration, priceConfiguration, type Configuration } from "@/lib/pricing";
 import { blockedOptions, brokenRules, ruleErrors } from "@/lib/rules";
-import { selectionsFromParams } from "@/lib/searchMatch";
+import { quantityFromParams, selectionsFromParams, spreadQuantity } from "@/lib/searchMatch";
 import { previewRequest, usePricePreview } from "@/lib/usePricePreview";
 import { ArtworkUpload, type ArtworkState } from "./ArtworkUpload";
 import { TierTable } from "./TierTable";
@@ -71,12 +71,14 @@ export function Configurator({ product }: { product: Product }) {
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
-  // Options named in the link (e.g. from a search for "matte lamination visiting cards":
-  // ?finish=matte) replace the defaults, one by one, unless one would break an option rule.
-  // Read after the first render so the page itself stays static.
+  // Options and quantity named in the link (e.g. from a search for "500 matte lamination visiting
+  // cards": ?finish=matte&qty=500) replace the defaults. An option is skipped if it would break an
+  // option rule. Read after the first render so the page itself stays static.
   useEffect(() => {
-    const wanted = selectionsFromParams(new URLSearchParams(window.location.search), product.steps);
-    if (!Object.keys(wanted).length) return;
+    const params = new URLSearchParams(window.location.search);
+    const wanted = selectionsFromParams(params, product.steps);
+    const quantity = quantityFromParams(params);
+    if (!Object.keys(wanted).length && !quantity) return;
     setConfig((current) => {
       let selections = current.selections;
       const colours = { ...current.colours };
@@ -87,7 +89,13 @@ export function Configurator({ product }: { product: Product }) {
         selections = next;
         if (Array.isArray(value)) value.forEach((id) => (colours[id] = colours[id] ?? 1));
       }
-      return { ...current, selections, colours };
+      let { sizes } = current;
+      if (quantity && product.quantity.kind === "sizes") {
+        // Size-breakdown products: the page's starting size mix, scaled to the quantity asked for.
+        sizes = spreadQuantity(sizes, quantity);
+      }
+      const tierQuantity = quantity && product.quantity.kind === "tiers" ? quantity : current.quantity;
+      return { ...current, selections, colours, sizes, quantity: tierQuantity };
     });
   }, [product]);
 

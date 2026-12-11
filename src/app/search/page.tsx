@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button/Button";
 import { routes } from "@/config/site";
 import { getProduct, getProducts } from "@/lib/catalogue";
 import type { ListedProduct } from "@/lib/catalogue-map";
-import { productNamedIn, selectionQuery, selectionsFromSearch } from "@/lib/searchMatch";
+import { productNamedIn, searchLinkQuery } from "@/lib/searchMatch";
 import listing from "../listing.module.css";
 import styles from "./page.module.css";
 
@@ -42,10 +42,10 @@ async function search(query: string): Promise<ListedProduct[]> {
     .map((hit) => hit.product);
 }
 
-/** A product's page link with the options the search names already chosen (`?finish=matte`). */
+/** A product's page link with the options and quantity the search names (`?finish=matte&qty=500`). */
 async function linkFor(slug: string, query: string): Promise<string> {
   const product = await getProduct(slug);
-  return routes.product(slug) + (product ? selectionQuery(selectionsFromSearch(query, product)) : "");
+  return routes.product(slug) + (product ? searchLinkQuery(query, product) : "");
 }
 
 /**

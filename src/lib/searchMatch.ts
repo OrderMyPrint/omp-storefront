@@ -42,13 +42,81 @@ function stem(word: string): string {
   return word;
 }
 
-/** Meaningful word stems of a text, in order, without stop words. */
-export function searchWords(text: string): string[] {
+/** Lower case, "1,000" → "1000", "2k" → "2000", "500pcs" → "500 pcs", "85×55" → "85 x 55". */
+function normalise(text: string): string {
   return text
     .toLowerCase()
+    .replace(/(\d),(?=\d{3}\b)/g, "$1")
+    .replace(/\b(\d+)\s*k\b/g, (_, n: string) => String(Number(n) * 1000))
+    .replace(/(\d)(pcs|pc|pieces|nos|qty)\b/g, "$1 $2")
+    .replace(/×/g, " x ");
+}
+
+/** Plain words of a text, in order (numbers included). */
+function tokens(text: string): string[] {
+  return normalise(text)
     .split(/[^a-z0-9]+/)
-    .filter((word) => word && !STOP_WORDS.has(word))
+    .filter(Boolean);
+}
+
+/** Meaningful word stems of a text, in order, without stop words. */
+export function searchWords(text: string): string[] {
+  return tokens(text)
+    .filter((word) => !STOP_WORDS.has(word))
     .map(stem);
+}
+
+/** Words that say "this number is how many": "500 pcs", "qty 500", "500 cards". */
+const COUNT_WORDS = new Set([
+  "pcs",
+  "pc",
+  "piece",
+  "pieces",
+  "nos",
+  "qty",
+  "quantity",
+  "unit",
+  "units",
+  "copies",
+  "sets",
+]);
+/** Words that say "this number is a size or weight", not a quantity: "350 gsm", "85 x 55". */
+const MEASURE_WORDS = new Set(["gsm", "mm", "cm", "in", "inch", "inches", "ft", "feet", "x", "g", "gm", "m", "mtr"]);
+
+type SearchableProduct = { name: string; steps: ConfigStep[]; unitNoun?: { one: string; many: string } };
+
+function findQuantity(query: string, product: SearchableProduct): { value: number; word: string } | null {
+  const words = tokens(query);
+  const countStems = new Set([
+    ...searchWords(product.name),
+    ...(product.unitNoun ? searchWords(`${product.unitNoun.one} ${product.unitNoun.many}`) : []),
+  ]);
+  const labels = product.steps.flatMap((step) => step.choices.map((choice) => tokens(choice.label)));
+  const optionNumbers = new Set(labels.flat().filter((w) => /^\d+$/.test(w)));
+  /** "kraft 350": the word before the number belongs to the same option ("Kraft 350 GSM"). */
+  const partOfOption = (word: string, before: string) =>
+    labels.some((label) => label.includes(word) && label.some((w) => w !== word && stem(w) === stem(before)));
+  for (const [index, word] of words.entries()) {
+    if (!/^\d+$/.test(word)) continue;
+    const value = Number(word);
+    if (value < 1 || value > 1_000_000) continue;
+    const before = words[index - 1] ?? "";
+    const after = words[index + 1] ?? "";
+    if (MEASURE_WORDS.has(after) || before === "x" || partOfOption(word, before)) continue;
+    const counted = before === "qty" || before === "quantity" || COUNT_WORDS.has(after) || countStems.has(stem(after));
+    // "350" is a paper weight in "Premium Matte 350 GSM" unless the search says it counts something.
+    if (counted || !optionNumbers.has(word)) return { value, word };
+  }
+  return null;
+}
+
+/**
+ * How many the search asks for: "500 matte lamination visiting cards" → 500, "qty 1,000" → 1000,
+ * "2k stickers" → 2000. Sizes and weights ("350 gsm", "85 x 55") are not quantities, and a number
+ * that is part of an option's name counts only when followed by "pcs", "cards" and the like.
+ */
+export function quantityFromSearch(query: string, product: SearchableProduct): number | undefined {
+  return findQuantity(query, product)?.value;
 }
 
 /**
@@ -71,12 +139,11 @@ export function productNamedIn<T extends { name: string }>(query: string, produc
  * single best match for the words it uses: "matte lamination" picks Finish › Matte lamination (both
  * words) over Paper › Premium Matte (one word); "matte" alone fits several options, so none is picked.
  */
-export function selectionsFromSearch(
-  query: string,
-  product: { name: string; steps: ConfigStep[] },
-): Record<string, string | string[]> {
+export function selectionsFromSearch(query: string, product: SearchableProduct): Record<string, string | string[]> {
   const nameWords = new Set(searchWords(product.name));
-  const words = new Set(searchWords(query).filter((word) => !nameWords.has(word)));
+  // The quantity's number is not an option ("300 visiting cards" is not Classic Matte 300 GSM).
+  const quantityWord = findQuantity(query, product)?.word;
+  const words = new Set(searchWords(query).filter((word) => !nameWords.has(word) && word !== quantityWord));
   if (!words.size) return {};
 
   const candidates = product.steps.flatMap((step) =>
@@ -125,13 +192,30 @@ export function selectionsFromSearch(
   return selections;
 }
 
-/** `?finish=matte&location=front,back` for a product link; empty when nothing was picked. */
-export function selectionQuery(selections: Record<string, string | string[]>): string {
+/** The URL key for a quantity; never a step id. */
+export const QUANTITY_PARAM = "qty";
+
+/** `?finish=matte&locations=front,back&qty=500` for a product link; empty when nothing was picked. */
+export function selectionQuery(selections: Record<string, string | string[]>, quantity?: number): string {
   const params = new URLSearchParams();
   for (const [step, value] of Object.entries(selections))
     params.set(step, Array.isArray(value) ? value.join(",") : value);
+  if (quantity) params.set(QUANTITY_PARAM, String(quantity));
   const query = params.toString();
   return query ? `?${query}` : "";
+}
+
+/** The product link for a search: its options and quantity, e.g. `?finish=matte&qty=500`. */
+export function searchLinkQuery(query: string, product: SearchableProduct): string {
+  return selectionQuery(selectionsFromSearch(query, product), quantityFromSearch(query, product));
+}
+
+/** A quantity from a product page's URL: a whole number from 1 to 1,000,000, else `undefined`. */
+export function quantityFromParams(params: URLSearchParams): number | undefined {
+  const raw = params.get(QUANTITY_PARAM);
+  if (!raw || !/^\d{1,7}$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return value >= 1 && value <= 1_000_000 ? value : undefined;
 }
 
 /**
@@ -148,4 +232,28 @@ export function selectionsFromParams(params: URLSearchParams, steps: ConfigStep[
     selections[step.id] = step.kind === "multi" ? [...new Set(valid)] : valid[0];
   }
   return selections;
+}
+
+/**
+ * A size mix scaled to a new total, keeping its proportions: { S: 10, M: 25, L: 25, XL: 15, "2XL": 5 }
+ * (80) becomes 100 as 12 / 31 / 31 / 19 / 7 (largest remainders get the leftover pieces). A mix with
+ * nothing in it puts the whole total on the first size.
+ */
+export function spreadQuantity(sizes: Record<string, number>, total: number): Record<string, number> {
+  const names = Object.keys(sizes);
+  const current = names.reduce((sum, name) => sum + Math.max(0, sizes[name]), 0);
+  if (!names.length) return sizes;
+  if (!current) return Object.fromEntries(names.map((name, index) => [name, index === 0 ? total : 0]));
+  const exact = names.map((name) => (Math.max(0, sizes[name]) * total) / current);
+  const result = exact.map(Math.floor);
+  let left = total - result.reduce((sum, value) => sum + value, 0);
+  const order = exact
+    .map((value, index) => ({ index, rest: value - Math.floor(value) }))
+    .sort((a, b) => b.rest - a.rest);
+  for (const { index } of order) {
+    if (left <= 0) break;
+    result[index] += 1;
+    left -= 1;
+  }
+  return Object.fromEntries(names.map((name, index) => [name, result[index]]));
 }
