@@ -42,6 +42,39 @@ type Slide = {
   tag: { label: string; value: string; note?: string } | null;
 };
 
+/**
+ * Each slide's photo gets its own animated frame (Director, 2026-12-11): a morphing blob, a circle with orbiting
+ * planets, a droplet with big floating drops, an arch with ripples, and a rocking card with confetti.
+ */
+const FRAMES = ["blob", "orbit", "drop", "arch", "confetti"] as const;
+type Frame = (typeof FRAMES)[number];
+
+/** Decorations around the photo; purely visual. */
+function FrameDecor({ frame }: { frame: Frame }) {
+  const count = { blob: 3, orbit: 2, drop: 3, arch: 4, confetti: 6 }[frame];
+  return (
+    <span className={styles.decor} aria-hidden="true">
+      {frame === "orbit" ? (
+        <>
+          <span className={cx(styles.ring, styles.ringA)}>
+            <span className={cx(styles.planet, styles.planetA)} />
+            <span className={cx(styles.planet, styles.planetB)} />
+          </span>
+          <span className={cx(styles.ring, styles.ringB)}>
+            <span className={cx(styles.planet, styles.planetC)} />
+          </span>
+        </>
+      ) : (
+        Array.from({ length: count }, (_, i) => (
+          <span key={i} className={styles.bit} data-bit={i + 1}>
+            {frame === "blob" && i < 2 ? "✦" : null}
+          </span>
+        ))
+      )}
+    </span>
+  );
+}
+
 /** Spectrum highlight: the last three words of a long headline, or the last word of a short one. */
 function splitHeading(heading: string): [string, string] {
   const words = heading.trim().split(/\s+/);
@@ -117,6 +150,7 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
       className={styles.hero}
       aria-roledescription="carousel"
       aria-label="Featured"
+      data-paused={paused || reduced}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -183,30 +217,27 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
               </div>
 
               {slide.image ? (
-                <div className={styles.visual}>
-                  <span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
-                    ✦
-                  </span>
-                  <span className={`${styles.spark} ${styles.sparkB}`} aria-hidden="true">
-                    ✦
-                  </span>
-                  <div className={styles.photo}>
-                    {slide.image.catalogue ? (
-                      <CatalogueImage
-                        src={slide.image.src}
-                        alt={slide.image.alt}
-                        fill
-                        sizes="(max-width: 1199px) 100vw, 600px"
-                      />
-                    ) : (
-                      <Image
-                        src={slide.image.src}
-                        alt={slide.image.alt}
-                        fill
-                        priority={index === 0}
-                        sizes="(max-width: 1199px) 100vw, 600px"
-                      />
-                    )}
+                <div className={styles.visual} data-frame={FRAMES[index % FRAMES.length]}>
+                  <div className={styles.frame}>
+                    <FrameDecor frame={FRAMES[index % FRAMES.length]} />
+                    <div className={styles.photo}>
+                      {slide.image.catalogue ? (
+                        <CatalogueImage
+                          src={slide.image.src}
+                          alt={slide.image.alt}
+                          fill
+                          sizes="(max-width: 1199px) 100vw, 600px"
+                        />
+                      ) : (
+                        <Image
+                          src={slide.image.src}
+                          alt={slide.image.alt}
+                          fill
+                          priority={index === 0}
+                          sizes="(max-width: 1199px) 100vw, 600px"
+                        />
+                      )}
+                    </div>
                   </div>
                   {slide.tag ? (
                     <div className={styles.priceCard}>

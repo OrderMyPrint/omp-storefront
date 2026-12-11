@@ -110,15 +110,21 @@
   flex: 0 0 560px;
 }
 
-.photo {
+/* The frame is the photo's box; the photo and its decorations sit inside it. */
+.frame {
   position: relative;
   height: clamp(300px, calc(var(--hero-space) - 200px), 540px);
+}
+
+.photo {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
   overflow: hidden;
   border: 4px solid var(--omp-color-bg-inverse);
   border-radius: 28px;
   background: var(--omp-color-bg-subtle);
   box-shadow: 10px 10px 0 var(--omp-color-bg-inverse);
-  transform: rotate(1.5deg);
 }
 
 .photo img {
@@ -130,23 +136,340 @@
   animation: global(omp-settle) 700ms var(--omp-ease-out) both;
 }
 
-.spark {
+.decor {
   position: absolute;
-  z-index: 1;
-  font-size: 28px;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bit {
+  position: absolute;
+  display: grid;
+  place-items: center;
   line-height: 1;
 }
 
-.sparkA {
-  top: -28px;
-  left: -28px;
+/* 1 · Blob: the photo slowly changes shape; sparkles twinkle; a bubble floats. */
+[data-frame="blob"] .photo {
+  animation: hero-blob 12s ease-in-out infinite alternate;
+}
+
+[data-frame="blob"] .bit {
+  font-size: 30px;
+  animation: hero-twinkle 2.6s ease-in-out infinite;
+}
+
+[data-frame="blob"] .bit[data-bit="1"] {
+  top: -30px;
+  left: -26px;
   color: var(--omp-color-brand-yellow);
 }
 
-.sparkB {
-  right: -22px;
-  bottom: 56px;
+[data-frame="blob"] .bit[data-bit="2"] {
+  right: -24px;
+  bottom: 22%;
   color: #20a8d8;
+  animation-delay: -1.3s;
+}
+
+[data-frame="blob"] .bit[data-bit="3"] {
+  top: 8%;
+  right: -18px;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #e0207f;
+  border-radius: 50%;
+  animation: hero-float 5s ease-in-out infinite;
+}
+
+@keyframes hero-blob {
+  0% {
+    border-radius: 32% 68% 58% 42% / 40% 36% 64% 60%;
+  }
+  50% {
+    border-radius: 58% 42% 38% 62% / 56% 62% 38% 44%;
+  }
+  100% {
+    border-radius: 42% 58% 66% 34% / 36% 52% 48% 64%;
+  }
+}
+
+/* 2 · Orbit: a round photo with planets circling on two rings. */
+[data-frame="orbit"] .frame {
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+[data-frame="orbit"] .photo {
+  border-radius: 50%;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ringA {
+  inset: -26px;
+  border: 2px dashed rgb(255 255 255 / 0.35);
+  animation: hero-spin 30s linear infinite;
+}
+
+.ringB {
+  inset: -54px;
+  border: 2px dotted rgb(255 255 255 / 0.22);
+  animation: hero-spin 46s linear infinite reverse;
+}
+
+.planet {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.planetA {
+  top: 0;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  background: var(--omp-color-brand-yellow);
+  box-shadow: 0 0 0 6px rgb(248 224 8 / 0.2);
+}
+
+.planetB {
+  top: 85%;
+  left: 85%;
+  width: 30px;
+  height: 30px;
+  border: 4px solid #20a8d8;
+  background: var(--omp-color-bg-brand);
+}
+
+.planetC {
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background: #e0207f;
+}
+
+/* 3 · Drop: a droplet-shaped photo with big drops floating around it. */
+[data-frame="drop"] .photo {
+  border-radius: 14px 50% 50% 50%;
+  animation: hero-drop 7s ease-in-out infinite alternate;
+}
+
+[data-frame="drop"] .bit {
+  border-radius: 0 50% 50% 50%;
+  animation: hero-bob 5s ease-in-out infinite;
+}
+
+[data-frame="drop"] .bit[data-bit="1"] {
+  top: -34px;
+  right: 8%;
+  width: 84px;
+  height: 84px;
+  background: linear-gradient(135deg, #20a8d8, #c44aa8);
+}
+
+[data-frame="drop"] .bit[data-bit="2"] {
+  right: -38px;
+  bottom: 18%;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--omp-color-brand-yellow), #f0a830);
+  animation-duration: 4s;
+  animation-delay: -1.5s;
+}
+
+[data-frame="drop"] .bit[data-bit="3"] {
+  top: 34%;
+  left: -32px;
+  width: 36px;
+  height: 36px;
+  background: rgb(255 255 255 / 0.85);
+  animation-duration: 6s;
+  animation-delay: -3s;
+}
+
+@keyframes hero-drop {
+  to {
+    border-radius: 28px 46% 54% 48%;
+  }
+}
+
+/* 4 · Arch: an arch-shaped photo with ripples spreading from its corner. */
+[data-frame="arch"] .photo {
+  border-radius: 999px 999px 28px 28px;
+}
+
+[data-frame="arch"] .bit {
+  border-radius: 50%;
+}
+
+[data-frame="arch"] .bit[data-bit="1"],
+[data-frame="arch"] .bit[data-bit="2"],
+[data-frame="arch"] .bit[data-bit="3"] {
+  top: -40px;
+  right: -40px;
+  width: 140px;
+  height: 140px;
+  border: 3px solid #20a8d8;
+  animation: hero-ripple 3.6s ease-out infinite;
+}
+
+[data-frame="arch"] .bit[data-bit="2"] {
+  border-color: #e0207f;
+  animation-delay: -1.2s;
+}
+
+[data-frame="arch"] .bit[data-bit="3"] {
+  border-color: var(--omp-color-brand-yellow);
+  animation-delay: -2.4s;
+}
+
+[data-frame="arch"] .bit[data-bit="4"] {
+  right: 14%;
+  bottom: -18px;
+  width: 26px;
+  height: 26px;
+  background: var(--omp-color-brand-yellow);
+  animation: hero-bounce 1.8s ease-in-out infinite;
+}
+
+/* 5 · Confetti: a rocking card with spectrum confetti drifting around it. */
+[data-frame="confetti"] .photo {
+  animation: hero-rock 6s ease-in-out infinite alternate;
+}
+
+[data-frame="confetti"] .bit {
+  width: 18px;
+  height: 18px;
+  animation: hero-tumble 6s ease-in-out infinite;
+}
+
+[data-frame="confetti"] .bit[data-bit="1"] {
+  top: -24px;
+  left: 12%;
+  background: #20a8d8;
+}
+
+[data-frame="confetti"] .bit[data-bit="2"] {
+  top: 16%;
+  right: -30px;
+  border-radius: 50%;
+  background: #e0207f;
+  animation-delay: -1s;
+}
+
+[data-frame="confetti"] .bit[data-bit="3"] {
+  right: 22%;
+  bottom: -26px;
+  width: 26px;
+  height: 12px;
+  background: var(--omp-color-brand-yellow);
+  animation-delay: -2s;
+}
+
+[data-frame="confetti"] .bit[data-bit="4"] {
+  bottom: 30%;
+  left: -30px;
+  border-radius: 50%;
+  background: #f0a830;
+  animation-delay: -3s;
+}
+
+[data-frame="confetti"] .bit[data-bit="5"] {
+  top: -30px;
+  right: 30%;
+  width: 0;
+  height: 0;
+  border-right: 11px solid transparent;
+  border-bottom: 18px solid #c44aa8;
+  border-left: 11px solid transparent;
+  animation-delay: -4s;
+}
+
+[data-frame="confetti"] .bit[data-bit="6"] {
+  bottom: -22px;
+  left: 30%;
+  width: 14px;
+  height: 14px;
+  border: 3px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  animation-delay: -5s;
+}
+
+@keyframes hero-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-twinkle {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.7) rotate(25deg);
+  }
+}
+
+@keyframes hero-float {
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes hero-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(45deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(45deg) scale(1.08);
+  }
+}
+
+@keyframes hero-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes hero-bounce {
+  50% {
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes hero-rock {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes hero-tumble {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  50% {
+    transform: translate(8px, -18px) rotate(160deg);
+  }
+}
+
+/* Motion stops on hidden slides, when the visitor presses pause, and with reduced motion. */
+.slide[data-active="false"] .frame *,
+.hero[data-paused="true"] .frame * {
+  animation-play-state: paused !important;
 }
 
 .priceCard {
@@ -262,25 +585,27 @@
     min-height: 200px;
   }
 
-  .photo {
+  .frame {
     flex: 1;
     height: auto;
     min-height: 200px;
-    transform: rotate(0.75deg);
+  }
+
+  /* The circle is as big as the space allows in both directions. */
+  .visual {
+    container-type: size;
+  }
+
+  [data-frame="orbit"] .frame {
+    flex: none;
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    margin: auto;
   }
 
   .priceCard {
     bottom: var(--omp-space-md);
     left: var(--omp-space-md);
-  }
-
-  .sparkA {
-    top: -16px;
-    left: -10px;
-  }
-
-  .sparkB {
-    right: -8px;
   }
 }
 
@@ -304,21 +629,31 @@
     min-height: 150px;
   }
 
-  .photo {
+  .frame {
     min-height: 150px;
+  }
+
+  .photo {
     border-width: 3px;
-    border-radius: var(--omp-radius-xl);
     box-shadow: 6px 6px 0 var(--omp-color-bg-inverse);
-    transform: none;
+  }
+
+  [data-frame="blob"] .photo,
+  [data-frame="confetti"] .photo {
+    border-radius: var(--omp-radius-xl);
+  }
+
+  .decor {
+    transform: scale(0.7);
+  }
+
+  .ringB {
+    display: none;
   }
 
   .priceCard {
     min-width: 0;
     padding: var(--omp-space-xs) var(--omp-space-sm);
-  }
-
-  .spark {
-    display: none;
   }
 
   .ctas {
@@ -348,7 +683,8 @@
     transition: none;
   }
 
-  .slide[data-active="true"] .photo img {
-    animation: none;
+  .slide[data-active="true"] .photo img,
+  .frame * {
+    animation: none !important;
   }
 }
