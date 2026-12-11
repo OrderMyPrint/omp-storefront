@@ -467,8 +467,10 @@
 }
 
 /* Motion stops on hidden slides, when the visitor presses pause, and with reduced motion. */
-.slide[data-active="false"] .frame *,
-.hero[data-paused="true"] .frame * {
+.slide[data-active="false"] .decor *,
+.slide[data-active="false"] .photo,
+.hero[data-paused="true"] .decor *,
+.hero[data-paused="true"] .photo {
   animation-play-state: paused !important;
 }
 
