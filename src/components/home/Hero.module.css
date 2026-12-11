@@ -476,6 +476,7 @@
 
 .priceCard {
   position: absolute;
+  z-index: 3;
   bottom: 32px;
   left: -32px;
   display: flex;
