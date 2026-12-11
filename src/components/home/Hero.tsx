@@ -43,37 +43,26 @@ type Slide = {
 };
 
 /**
- * Each slide's photo gets its own animated frame (Director, 2026-12-11): a morphing blob, a circle with orbiting
- * planets, a droplet with big floating drops, an arch with ripples, and a rocking card with confetti.
+ * Each slide's photo is shown like a printed proof (Director, 2026-12-11: the shaped frames "look worst"): the
+ * whole photo on a white mat, a sheet in the slide's accent colour tilted behind it, and printer's crop marks
+ * and a CMYK bar around it. The sheet tilts the other way on alternate slides.
  */
-const FRAMES = ["blob", "orbit", "drop", "arch", "confetti"] as const;
-
-/** Each slide's background: its own gradient and pattern (Director, 2026-12-11). */
 const BACKDROPS = ["ink", "ocean", "berry", "violet", "teal"] as const;
-type Frame = (typeof FRAMES)[number];
 
-/** Decorations around the photo; purely visual. */
-function FrameDecor({ frame }: { frame: Frame }) {
-  const count = { blob: 3, orbit: 2, drop: 3, arch: 4, confetti: 6 }[frame];
+/** Crop marks at the photo's corners and a CMYK bar; purely visual. */
+function ProofMarks() {
   return (
-    <span className={styles.decor} aria-hidden="true">
-      {frame === "orbit" ? (
-        <>
-          <span className={cx(styles.ring, styles.ringA)}>
-            <span className={cx(styles.planet, styles.planetA)} />
-            <span className={cx(styles.planet, styles.planetB)} />
-          </span>
-          <span className={cx(styles.ring, styles.ringB)}>
-            <span className={cx(styles.planet, styles.planetC)} />
-          </span>
-        </>
-      ) : (
-        Array.from({ length: count }, (_, i) => (
-          <span key={i} className={styles.bit} data-bit={i + 1}>
-            {frame === "blob" && i < 2 ? "✦" : null}
-          </span>
-        ))
-      )}
+    <span className={styles.marks} aria-hidden="true">
+      <span className={styles.crop} data-corner="tl" />
+      <span className={styles.crop} data-corner="tr" />
+      <span className={styles.crop} data-corner="bl" />
+      <span className={styles.crop} data-corner="br" />
+      <span className={styles.cmyk}>
+        <span />
+        <span />
+        <span />
+        <span />
+      </span>
     </span>
   );
 }
@@ -247,31 +236,38 @@ export function Hero({ block = fallback }: { block?: HeroBlock }) {
               </div>
 
               {slide.image ? (
-                <div className={styles.visual} data-frame={FRAMES[index % FRAMES.length]}>
+                <div
+                  className={styles.visual}
+                  data-accent={BACKDROPS[index % BACKDROPS.length]}
+                  data-tilt={index % 2 ? "right" : "left"}
+                >
                   <div
                     className={styles.frame}
                     style={{ "--ratio": ratios[slide.key] ?? slide.image.ratio } as CSSProperties}
                   >
-                    <FrameDecor frame={FRAMES[index % FRAMES.length]} />
-                    <div className={styles.photo}>
-                      {slide.image.catalogue ? (
-                        <CatalogueImage
-                          src={slide.image.src}
-                          alt={slide.image.alt}
-                          fill
-                          sizes="(max-width: 1199px) 90vw, 540px"
-                          onLoad={(e) => measure(slide.key, e.currentTarget)}
-                        />
-                      ) : (
-                        <Image
-                          src={slide.image.src}
-                          alt={slide.image.alt}
-                          fill
-                          priority={index === 0}
-                          sizes="(max-width: 1199px) 90vw, 540px"
-                          onLoad={(e) => measure(slide.key, e.currentTarget)}
-                        />
-                      )}
+                    <div className={styles.stack}>
+                      <span className={styles.sheet} aria-hidden="true" />
+                      <div className={styles.photo}>
+                        {slide.image.catalogue ? (
+                          <CatalogueImage
+                            src={slide.image.src}
+                            alt={slide.image.alt}
+                            fill
+                            sizes="(max-width: 1199px) 90vw, 540px"
+                            onLoad={(e) => measure(slide.key, e.currentTarget)}
+                          />
+                        ) : (
+                          <Image
+                            src={slide.image.src}
+                            alt={slide.image.alt}
+                            fill
+                            priority={index === 0}
+                            sizes="(max-width: 1199px) 90vw, 540px"
+                            onLoad={(e) => measure(slide.key, e.currentTarget)}
+                          />
+                        )}
+                      </div>
+                      <ProofMarks />
                     </div>
                   </div>
                   {slide.tag ? (
