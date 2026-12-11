@@ -1,0 +1,255 @@
+/* Contact, bulk quote and track pages: a side column next to a form card that rises into the banner. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-areas: "aside form";
+  align-items: start;
+  gap: var(--omp-space-2xl);
+  padding-bottom: var(--omp-space-4xl);
+}
+
+.form {
+  grid-area: form;
+}
+
+.aside {
+  display: flex;
+  grid-area: aside;
+  flex-direction: column;
+  gap: var(--omp-space-lg);
+}
+
+.asideTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--omp-space-sm);
+  margin: 0;
+  color: var(--omp-color-text-accent);
+}
+
+.asideTitle::before {
+  flex: none;
+  width: 28px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+
+/* Cards with the hard-shadow icon tiles used on the About page. */
+.ways {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--omp-space-md);
+  padding: var(--omp-space-lg);
+  border: 1px solid var(--omp-color-border-default);
+  border-radius: var(--omp-radius-xl);
+  background: var(--omp-color-bg-surface);
+  color: var(--omp-color-text-secondary);
+  transition:
+    border-color var(--omp-duration-standard, 200ms) var(--omp-ease-out),
+    box-shadow var(--omp-duration-standard, 200ms) var(--omp-ease-out),
+    transform var(--omp-duration-standard, 200ms) var(--omp-ease-out);
+}
+
+.way:has(a:hover) {
+  border-color: var(--omp-color-bg-inverse);
+  box-shadow: 6px 6px 0 var(--omp-color-bg-inverse);
+  transform: translate(-2px, -2px);
+}
+
+.way h2,
+.way h3 {
+  margin: 0 0 4px;
+  color: var(--omp-color-text-primary);
+}
+
+.way p {
+  margin: 0;
+}
+
+.wayLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--omp-space-xs);
+  color: var(--omp-color-text-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wayLink:hover {
+  text-decoration: underline;
+}
+
+/* The whole card is clickable through its link. */
+.way:has(.wayLink) {
+  position: relative;
+}
+
+.wayLink::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.wayLink svg {
+  transition: transform var(--omp-duration-standard, 200ms) var(--omp-ease-out);
+}
+
+.way:hover .wayLink svg {
+  transform: translateX(3px);
+}
+
+.phone {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--omp-color-text-primary);
+  font: 700 22px / 30px var(--omp-font-heading);
+  text-decoration: none;
+}
+
+.phone:hover {
+  color: var(--omp-color-text-link);
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--omp-color-bg-inverse);
+  border-radius: 16px;
+  background: #d9f1fa;
+  color: var(--omp-color-text-primary);
+  box-shadow: 4px 4px 0 var(--omp-color-bg-inverse);
+}
+
+.tile[data-tone="pink"] {
+  background: var(--omp-color-bg-accent-subtle);
+}
+
+.tile[data-tone="yellow"] {
+  background: #fff6c2;
+}
+
+.tile[data-tone="green"] {
+  background: #dff5e7;
+}
+
+/* Vertical timeline (how a quotation works). */
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-lg);
+  margin: 0;
+  padding: var(--omp-space-xl);
+  border-radius: var(--omp-radius-xl);
+  background: var(--omp-color-bg-brand-subtle);
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--omp-space-md);
+  color: var(--omp-color-text-secondary);
+}
+
+.timeline li:not(:last-child)::before {
+  position: absolute;
+  top: 40px;
+  bottom: calc(-1 * var(--omp-space-lg));
+  left: 19px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #20a8d8, #c44aa8 45%, #e0207f 70%, #f0a830);
+  content: "";
+}
+
+.timeline h3 {
+  margin: 6px 0 2px;
+  color: var(--omp-color-text-primary);
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--omp-color-bg-inverse);
+  border-radius: 50%;
+  background: var(--omp-color-brand-yellow);
+  color: var(--omp-color-bg-inverse);
+  font: 700 16px / 1 var(--omp-font-heading);
+  box-shadow: 3px 3px 0 var(--omp-color-bg-inverse);
+}
+
+.timeline li:nth-child(1) .dot {
+  background: #20a8d8;
+}
+
+.timeline li:nth-child(2) .dot {
+  background: #e47ac4;
+}
+
+.timeline li:nth-child(3) .dot {
+  background: #f27fb2;
+}
+
+.timeline li:nth-child(4) .dot {
+  background: var(--omp-color-brand-orange);
+}
+
+/* Small check list on canvas. */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--omp-color-text-primary);
+  font-weight: 600;
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--omp-space-sm);
+}
+
+.checks svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--omp-color-action-accent);
+}
+
+@media (max-width: 959px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "form"
+      "aside";
+    gap: var(--omp-space-2xl);
+  }
+}

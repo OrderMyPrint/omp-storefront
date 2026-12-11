@@ -1,8 +1,8 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button/Button";
-import { Select } from "@/components/ui/Field/Select";
 import { TextArea, TextField } from "@/components/ui/Field/TextField";
 import { PreLaunchNotice } from "@/components/ui/PreLaunchNotice/PreLaunchNotice";
 import { digitsOnly, isEmail, isIndianMobile } from "@/lib/validation";
@@ -27,7 +27,7 @@ export function ContactForm() {
 
   return (
     <form
-      className={styles.card}
+      className={`${styles.card} ${styles.pageCard}`}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -41,7 +41,27 @@ export function ContactForm() {
         setSubmitted(Object.values(next).every((value) => !value));
       }}
     >
-      <h2 className="t-h4">Send us a message</h2>
+      <div className={styles.cardHead}>
+        <h2 className="t-h4">Send us a message</h2>
+        <p className="t-body-s">Fields are required unless marked optional.</p>
+      </div>
+      <fieldset className={styles.topics}>
+        <legend className="t-label-m">What is it about?</legend>
+        <div className={styles.topicList}>
+          {topics.map((topic) => (
+            <label key={topic.value} className={styles.topic}>
+              <input
+                type="radio"
+                name="topic"
+                value={topic.value}
+                checked={values.topic === topic.value}
+                onChange={() => set("topic", topic.value)}
+              />
+              <span>{topic.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className={styles.row}>
         <TextField
           label="Your name"
@@ -60,18 +80,15 @@ export function ContactForm() {
           onChange={(e) => set("mobile", digitsOnly(e.target.value, 10))}
         />
       </div>
-      <div className={styles.row}>
-        <TextField
-          label="Email"
-          optional
-          type="email"
-          autoComplete="email"
-          value={values.email}
-          error={errors.email}
-          onChange={(e) => set("email", e.target.value)}
-        />
-        <Select label="Topic" options={topics} value={values.topic} onChange={(e) => set("topic", e.target.value)} />
-      </div>
+      <TextField
+        label="Email"
+        optional
+        type="email"
+        autoComplete="email"
+        value={values.email}
+        error={errors.email}
+        onChange={(e) => set("email", e.target.value)}
+      />
       <TextArea
         label="Message"
         maxLength={2000}
@@ -80,7 +97,7 @@ export function ContactForm() {
         hint="Include your order number if your message is about an order."
         onChange={(e) => set("message", e.target.value)}
       />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="primary" icon={Send}>
         Send message
       </Button>
       {submitted ? <PreLaunchNotice action="messaging" /> : null}

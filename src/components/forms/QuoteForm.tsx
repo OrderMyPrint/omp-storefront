@@ -88,7 +88,7 @@ export function QuoteForm({
 
   return (
     <form
-      className={styles.card}
+      className={`${styles.card} ${styles.pageCard}`}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -110,7 +110,9 @@ export function QuoteForm({
         if (valid && API_URL && sent.state !== "sending") void send();
       }}
     >
-      <h2 className="t-h4">What do you need?</h2>
+      <h2 className={`t-h4 ${styles.sectionTitle}`}>
+        <span aria-hidden="true">1</span>What do you need?
+      </h2>
       {items.map((item, index) => (
         <div key={item.key} className={styles.item}>
           <Select
@@ -156,7 +158,9 @@ export function QuoteForm({
         Add another product
       </Button>
 
-      <h2 className="t-h4">Your details</h2>
+      <h2 className={`t-h4 ${styles.sectionTitle}`}>
+        <span aria-hidden="true">2</span>Your details
+      </h2>
       <div className={styles.row}>
         <TextField
           label="Company"

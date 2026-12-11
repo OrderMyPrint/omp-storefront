@@ -137,7 +137,7 @@ export function About({ page }: { page: ContentPage | null }) {
   return (
     <>
       {/* 1 · Banner */}
-      <section className={styles.banner} aria-labelledby="about-title">
+      <section className={styles.banner} aria-labelledby="about-title" data-page-banner="">
         <div className={styles.bannerCrumbs}>
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: title }]} />
         </div>

@@ -98,6 +98,21 @@
   color: var(--omp-color-text-link);
 }
 
+/* A white sheet for long reading (policies). */
+.paper {
+  padding: var(--omp-space-2xl);
+  border: 1px solid var(--omp-color-border-default);
+  border-radius: var(--omp-radius-xl);
+  background: var(--omp-color-bg-surface);
+  box-shadow: var(--omp-elevation-1);
+}
+
+@media (max-width: 767px) {
+  .paper {
+    padding: var(--omp-space-lg) var(--omp-space-md);
+  }
+}
+
 .prose {
   display: flex;
   flex-direction: column;

@@ -130,3 +130,141 @@
     padding: var(--omp-space-lg) var(--omp-space-md);
   }
 }
+
+/* Contact / quote / track cards on the banner pages: rises into the navy banner. */
+.pageCard {
+  gap: var(--omp-space-lg);
+  padding: var(--omp-space-2xl);
+  border-radius: 24px;
+  box-shadow:
+    0 28px 56px -20px rgb(16 40 72 / 0.32),
+    var(--omp-elevation-2);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardHead p {
+  margin: 0;
+}
+
+/* Numbered section headings in the quote form. */
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--omp-space-sm);
+  margin: 0;
+}
+
+.sectionTitle span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--omp-color-bg-inverse);
+  border-radius: 50%;
+  background: var(--omp-color-brand-yellow);
+  color: var(--omp-color-bg-inverse);
+  font: 700 15px / 1 var(--omp-font-heading);
+  box-shadow: 2px 2px 0 var(--omp-color-bg-inverse);
+}
+
+.pageCard .sectionTitle:not(:first-child) {
+  margin-top: var(--omp-space-sm);
+  padding-top: var(--omp-space-lg);
+  border-top: 1px solid var(--omp-color-border-default);
+}
+
+.pageCard .item {
+  padding: var(--omp-space-md);
+  border: 1px solid var(--omp-color-border-default);
+  border-radius: var(--omp-radius-lg);
+  background: var(--omp-color-bg-brand-subtle);
+}
+
+.pageCard .addItem {
+  align-self: stretch;
+  justify-content: center;
+  border: 2px dashed var(--omp-color-border-default);
+  border-radius: var(--omp-radius-lg);
+}
+
+.pageCard .addItem:hover:not(:disabled) {
+  border-color: var(--omp-color-bg-inverse);
+}
+
+/* Topic chips (radio buttons that look like pills). */
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.topics legend {
+  margin-bottom: var(--omp-space-xs);
+  padding: 0;
+  color: var(--omp-color-text-primary);
+}
+
+.topicList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omp-space-xs);
+}
+
+.topic {
+  position: relative;
+  cursor: pointer;
+}
+
+.topic input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.topic span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--omp-color-border-default);
+  border-radius: var(--omp-radius-full);
+  background: var(--omp-color-bg-surface);
+  color: var(--omp-color-text-body);
+  font: 600 14px / 20px var(--omp-font-body);
+  transition:
+    background-color var(--omp-duration-standard, 200ms) var(--omp-ease-out),
+    border-color var(--omp-duration-standard, 200ms) var(--omp-ease-out),
+    color var(--omp-duration-standard, 200ms) var(--omp-ease-out);
+}
+
+.topic:hover span {
+  border-color: var(--omp-color-bg-inverse);
+}
+
+.topic input:checked + span {
+  border-color: var(--omp-color-brand-navy);
+  background: var(--omp-color-brand-navy);
+  color: #fff;
+}
+
+.topic input:focus-visible + span {
+  outline: 3px solid var(--omp-color-border-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .pageCard {
+    padding: var(--omp-space-lg) var(--omp-space-md);
+    border-radius: var(--omp-radius-xl);
+  }
+}

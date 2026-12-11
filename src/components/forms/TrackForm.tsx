@@ -16,7 +16,7 @@ export function TrackForm() {
 
   return (
     <form
-      className={styles.card}
+      className={`${styles.card} ${styles.pageCard}`}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

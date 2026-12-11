@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { FileCheck2, Handshake, MessageCircle, PackageSearch } from "lucide-react";
 import { FaqBrowser } from "@/components/help/FaqBrowser";
-import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
+import { BannerChip, BannerChips, PageBanner } from "@/components/layout/PageBanner/PageBanner";
+import banner from "@/components/layout/PageBanner/PageBanner.module.css";
 import { CtaBand } from "@/components/ui/CtaBand/CtaBand";
 import { routes, site } from "@/config/site";
 import type { FaqGroup } from "@/data/help";
@@ -28,17 +28,31 @@ export default async function HelpPage() {
   const cta = blockOf(page, "ctaBand");
   return (
     <>
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Help centre" }]} />
-      <div className={`container ${styles.page}`}>
-        <PageIntro
-          overline={page?.overline ?? "Help centre"}
-          title={page?.title ?? "Frequently asked questions"}
-          lead={page?.lead ?? "Answers about ordering, artwork, delivery, payments and bulk quotations."}
-        />
+      <PageBanner
+        crumbs={[{ label: "Home", href: "/" }, { label: "Help centre" }]}
+        overline={page?.overline ?? "Help centre"}
+        title={page?.title ?? "Frequently asked questions"}
+        lead={page?.lead ?? "Answers about ordering, artwork, delivery, payments and bulk quotations."}
+        tone="ocean"
+      >
         {/* Track order left the header (docs/approvals/header-menu-approval.md); it stays one tap away here. */}
-        <p className="t-body-m">
-          Placed an order? <Link href={routes.track}>Track your order</Link> with your order number and mobile number.
-        </p>
+        <BannerChips label="Help shortcuts">
+          <BannerChip href={routes.track} icon={<PackageSearch size={16} aria-hidden="true" />}>
+            Track your order
+          </BannerChip>
+          <BannerChip href={routes.artworkGuidelines} icon={<FileCheck2 size={16} aria-hidden="true" />}>
+            Artwork guidelines
+          </BannerChip>
+          <BannerChip href={routes.quote} icon={<Handshake size={16} aria-hidden="true" />}>
+            Bulk &amp; corporate quotes
+          </BannerChip>
+          <BannerChip href={routes.contact} icon={<MessageCircle size={16} aria-hidden="true" />}>
+            Contact us
+          </BannerChip>
+        </BannerChips>
+      </PageBanner>
+      <div className={banner.body}>
+      <div className={`container ${styles.page}`}>
         <FaqBrowser groups={groups} />
         {cta ? (
           cta.primary ? (
@@ -52,6 +66,7 @@ export default async function HelpPage() {
             href={routes.contact}
           />
         )}
+      </div>
       </div>
     </>
   );

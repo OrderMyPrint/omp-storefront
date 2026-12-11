@@ -1,8 +1,11 @@
 /* SF-ABOUT · About us. Brand tokens only, plus the hero's spectrum and navy pattern. */
 
 /* 1 · Banner: navy, dot pattern and a cyan glow, like the first hero slide. */
+/* Pinned under the header like the homepage hero; the page below slides up over it. */
 .banner {
-  position: relative;
+  position: sticky;
+  z-index: 0;
+  top: var(--omp-header-height, 0px);
   overflow: hidden;
   padding-bottom: var(--omp-space-4xl);
   background:
@@ -133,10 +136,36 @@
 
 /* Sections below the banner. */
 .page {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--omp-space-4xl);
   padding-bottom: var(--omp-space-4xl);
+  background: var(--omp-color-bg-canvas);
+}
+
+@media (max-height: 560px) {
+  .banner {
+    position: relative;
+  }
+}
+
+/* The banner text shrinks and dims as the page slides over it. */
+@supports (animation-timeline: scroll()) {
+  .bannerInner {
+    transform-origin: 20% 30%;
+    animation: about-banner-recede linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 60svh;
+  }
+}
+
+@keyframes about-banner-recede {
+  to {
+    opacity: 0.4;
+    transform: scale(0.94) translateY(-3%);
+  }
 }
 
 .sectionHead {
@@ -679,6 +708,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bannerInner {
+    animation: none;
+  }
+
   .quickLink,
   .quickLink svg,
   .reason {

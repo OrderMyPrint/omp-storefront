@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProductCard } from "@/components/catalogue/ProductCard/ProductCard";
-import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
+import { PageBanner } from "@/components/layout/PageBanner/PageBanner";
+import banner from "@/components/layout/PageBanner/PageBanner.module.css";
 import { Button } from "@/components/ui/Button/Button";
 import { routes } from "@/config/site";
 import { getProduct, getProducts } from "@/lib/catalogue";
@@ -63,16 +63,20 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <>
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Search" }]} />
+      <PageBanner
+        crumbs={[{ label: "Home", href: "/" }, { label: "Search" }]}
+        overline="Search"
+        title={query ? `Results for “${query}”` : "Search products"}
+        lead={
+          query
+            ? `${results.length} ${results.length === 1 ? "product" : "products"} found`
+            : "Use the search box above to find a product."
+        }
+        tone="violet"
+        size="compact"
+      />
+      <div className={banner.body}>
       <div className={`container ${listing.page}`}>
-        <PageIntro
-          title={query ? `Results for “${query}”` : "Search products"}
-          lead={
-            query
-              ? `${results.length} ${results.length === 1 ? "product" : "products"} found`
-              : "Use the search box above to find a product."
-          }
-        />
         {results.length ? (
           <ul className={styles.grid}>
             {results.map((product, index) => (
@@ -96,6 +100,7 @@ export default async function SearchPage({ searchParams }: Props) {
             </div>
           </div>
         ) : null}
+      </div>
       </div>
     </>
   );

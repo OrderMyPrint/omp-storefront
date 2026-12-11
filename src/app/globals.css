@@ -355,7 +355,8 @@ html {
 
 [data-sticky-hero] ~ *,
 .omp-section:has(> [data-sticky-hero]) ~ *,
-body:has([data-sticky-hero]) > footer {
+body:has([data-sticky-hero]) > footer,
+body:has([data-page-banner]) > footer {
   position: relative;
   z-index: 1;
 }

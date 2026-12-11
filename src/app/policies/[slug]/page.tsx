@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
+import { PageBanner } from "@/components/layout/PageBanner/PageBanner";
+import banner from "@/components/layout/PageBanner/PageBanner.module.css";
 import { Alert } from "@/components/ui/Alert/Alert";
 import { ContentBlocks, headingId } from "@/components/content/ContentBlocks";
 import { getPolicy, policies } from "@/data/help";
@@ -35,9 +35,15 @@ function PublishedPolicy({ page }: { page: ContentPage }) {
   );
   return (
     <>
-      <Breadcrumbs
-        items={[{ label: "Home", href: "/" }, { label: "Help centre", href: routes.help }, { label: page.title }]}
+      <PageBanner
+        crumbs={[{ label: "Home", href: "/" }, { label: "Help centre", href: routes.help }, { label: page.title }]}
+        overline={page.overline ?? "Policy"}
+        title={page.title}
+        lead={page.lead ?? undefined}
+        tone="violet"
+        size="compact"
       />
+      <div className={banner.body}>
       <div className={`container ${styles.page}`}>
         <div className={styles.policy}>
           <nav className={styles.toc} aria-label="On this page">
@@ -52,11 +58,11 @@ function PublishedPolicy({ page }: { page: ContentPage }) {
               <p className={`t-body-s ${styles.muted}`}>Sections appear here once the policy is published.</p>
             )}
           </nav>
-          <article className={styles.prose}>
-            <PageIntro overline={page.overline ?? "Policy"} title={page.title} lead={page.lead ?? undefined} />
+          <article className={`${styles.prose} ${styles.paper}`}>
             <ContentBlocks blocks={page.blocks} inline />
           </article>
         </div>
+      </div>
       </div>
     </>
   );
@@ -75,9 +81,14 @@ export default async function PolicyPage({ params }: Params) {
 
   return (
     <>
-      <Breadcrumbs
-        items={[{ label: "Home", href: "/" }, { label: "Help centre", href: routes.help }, { label: policy.title }]}
+      <PageBanner
+        crumbs={[{ label: "Home", href: "/" }, { label: "Help centre", href: routes.help }, { label: policy.title }]}
+        overline="Policy"
+        title={policy.title}
+        tone="violet"
+        size="compact"
       />
+      <div className={banner.body}>
       <div className={`container ${styles.page}`}>
         <div className={styles.policy}>
           <nav className={styles.toc} aria-label="On this page">
@@ -92,8 +103,7 @@ export default async function PolicyPage({ params }: Params) {
               <p className={`t-body-s ${styles.muted}`}>Sections appear here once the policy is published.</p>
             )}
           </nav>
-          <article className={styles.prose}>
-            <PageIntro overline="Policy" title={policy.title} />
+          <article className={`${styles.prose} ${styles.paper}`}>
             <Alert tone="warning" title={policy.sections ? "Draft — awaiting legal review" : "Being finalised"}>
               {policy.sections
                 ? "This wording is a draft and may change before we start taking orders online."
@@ -110,6 +120,7 @@ export default async function PolicyPage({ params }: Params) {
             ))}
           </article>
         </div>
+      </div>
       </div>
     </>
   );

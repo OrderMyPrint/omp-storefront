@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Clock, Receipt, Tag } from "lucide-react";
 import { CatalogueImage } from "@/components/catalogue/CatalogueImage";
 import { ProductBrowser } from "@/components/catalogue/ProductBrowser/ProductBrowser";
-import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
+import { BannerChip, BannerChips, PageBanner } from "@/components/layout/PageBanner/PageBanner";
+import banner from "@/components/layout/PageBanner/PageBanner.module.css";
 import { CtaBand } from "@/components/ui/CtaBand/CtaBand";
 import { routes } from "@/config/site";
 import { getCategories, getCategory, getProducts, redirectOrNotFound } from "@/lib/catalogue";
@@ -44,40 +44,32 @@ export default async function CategoryPage({ params }: Params) {
 
   return (
     <>
-      <Breadcrumbs
-        items={[
+      <PageBanner
+        crumbs={[
           { label: "Home", href: "/" },
           { label: "All products", href: routes.products },
           { label: category.name },
         ]}
-      />
+        overline="Category"
+        title={category.name}
+        lead={category.lead}
+        tone="ocean"
+        media={<CatalogueImage src={category.image} alt="" fill priority sizes="(max-width: 959px) 1px, 520px" />}
+      >
+        <BannerChips>
+          {cheapest ? (
+            <>
+              <BannerChip icon={<Tag size={16} aria-hidden="true" />}>From {cheapest.fromPrice}</BannerChip>
+              <BannerChip icon={<Clock size={16} aria-hidden="true" />}>
+                Ready to ship in {turnaroundRange(items.map((product) => product.turnaround))} working days
+              </BannerChip>
+            </>
+          ) : null}
+          <BannerChip icon={<Receipt size={16} aria-hidden="true" />}>GST invoice included</BannerChip>
+        </BannerChips>
+      </PageBanner>
+      <div className={banner.body}>
       <div className={`container ${styles.page}`}>
-        <section className={styles.hero}>
-          <PageIntro overline="Category" title={category.name} lead={category.lead}>
-            <ul className={styles.facts}>
-              {cheapest ? (
-                <>
-                  <li className={`t-label-m ${styles.fact}`}>
-                    <Tag size={20} aria-hidden="true" />
-                    From {cheapest.fromPrice}
-                  </li>
-                  <li className={`t-label-m ${styles.fact}`}>
-                    <Clock size={20} aria-hidden="true" />
-                    Ready to ship in {turnaroundRange(items.map((product) => product.turnaround))} working days
-                  </li>
-                </>
-              ) : null}
-              <li className={`t-label-m ${styles.fact}`}>
-                <Receipt size={20} aria-hidden="true" />
-                GST invoice included
-              </li>
-            </ul>
-          </PageIntro>
-          <div className={styles.heroImage}>
-            <CatalogueImage src={category.image} alt="" fill priority sizes="(max-width: 1199px) 100vw, 640px" />
-          </div>
-        </section>
-
         <ProductBrowser products={allProducts} categories={categories} initialCategory={category.slug} />
 
         <CtaBand
@@ -93,6 +85,7 @@ export default async function CategoryPage({ params }: Params) {
           </h2>
           <p className="t-body-m">{category.about}</p>
         </section>
+      </div>
       </div>
     </>
   );

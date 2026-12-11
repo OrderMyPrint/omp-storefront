@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ProductBrowser } from "@/components/catalogue/ProductBrowser/ProductBrowser";
-import { PageIntro } from "@/components/layout/PageIntro/PageIntro";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs/Breadcrumbs";
+import { Handshake, Receipt } from "lucide-react";
+import { BannerChip, BannerChips, PageBanner } from "@/components/layout/PageBanner/PageBanner";
+import banner from "@/components/layout/PageBanner/PageBanner.module.css";
+import { routes } from "@/config/site";
 import { getCategories, getProducts } from "@/lib/catalogue";
 import styles from "../listing.module.css";
 
@@ -26,10 +28,25 @@ export default async function ProductsPage() {
 
   return (
     <>
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "All products" }]} />
-      <div className={`container ${styles.page}`}>
-        <PageIntro title="All products" lead={lead} />
-        <ProductBrowser products={products} categories={categories} />
+      <PageBanner
+        crumbs={[{ label: "Home", href: "/" }, { label: "All products" }]}
+        overline="Shop"
+        title="All products"
+        lead={lead}
+        tone="ink"
+        size="compact"
+      >
+        <BannerChips>
+          <BannerChip icon={<Receipt size={16} aria-hidden="true" />}>GST invoice with every order</BannerChip>
+          <BannerChip href={routes.quote} icon={<Handshake size={16} aria-hidden="true" />}>
+            Bulk &amp; corporate quotes
+          </BannerChip>
+        </BannerChips>
+      </PageBanner>
+      <div className={banner.body}>
+        <div className={`container ${styles.page}`}>
+          <ProductBrowser products={products} categories={categories} />
+        </div>
       </div>
     </>
   );
