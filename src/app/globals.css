@@ -353,7 +353,9 @@ html {
   z-index: 0;
 }
 
-[data-sticky-hero] ~ *,
+/* A bare hero's own siblings only: inside a section wrapper the wrapper's siblings are the page
+ * sections, and the hero's siblings are visual-editor overlays (outline, toolbar), which must stay clear. */
+:not(.omp-section) > [data-sticky-hero] ~ *,
 .omp-section:has(> [data-sticky-hero]) ~ *,
 body:has([data-sticky-hero]) > footer,
 body:has([data-page-banner]) > footer {
@@ -361,7 +363,7 @@ body:has([data-page-banner]) > footer {
   z-index: 1;
 }
 
-:where([data-sticky-hero] ~ *, .omp-section:has(> [data-sticky-hero]) ~ *) {
+:where(:not(.omp-section) > [data-sticky-hero] ~ *, .omp-section:has(> [data-sticky-hero]) ~ *) {
   background-color: var(--omp-color-bg-canvas);
 }
 
