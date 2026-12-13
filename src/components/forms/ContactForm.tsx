@@ -2,9 +2,11 @@
 
 import { Send } from "lucide-react";
 import { useState } from "react";
+import { Alert } from "@/components/ui/Alert/Alert";
 import { Button } from "@/components/ui/Button/Button";
 import { TextArea, TextField } from "@/components/ui/Field/TextField";
 import { PreLaunchNotice } from "@/components/ui/PreLaunchNotice/PreLaunchNotice";
+import { API_URL } from "@/lib/api";
 import { digitsOnly, isEmail, isIndianMobile } from "@/lib/validation";
 import styles from "./forms.module.css";
 
@@ -23,7 +25,47 @@ export function ContactForm() {
   const [values, setValues] = useState({ name: "", mobile: "", email: "", topic: "order", message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
+  /** Hidden from people; bots that fill it in are dropped by the API. */
+  const [website, setWebsite] = useState("");
+  /** Result of sending the message to the API (omp-api, POST /contact), which emails the support team. */
+  const [sent, setSent] = useState<{ state: "idle" | "sending" | "done" | "failed"; text?: string }>({
+    state: "idle",
+  });
   const set = (key: keyof typeof values, value: string) => setValues((current) => ({ ...current, [key]: value }));
+
+  const send = async () => {
+    setSent({ state: "sending" });
+    try {
+      const res = await fetch(`${API_URL}/api/v1/contact`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          name: values.name.trim(),
+          phone: values.mobile,
+          ...(values.email.trim() ? { email: values.email.trim() } : {}),
+          topic: values.topic,
+          message: values.message.trim(),
+          ...(website ? { website } : {}),
+        }),
+      });
+      if (res.ok) {
+        setSent({ state: "done" });
+        setValues((current) => ({ ...current, message: "" }));
+      } else
+        setSent({
+          state: "failed",
+          text:
+            res.status === 429
+              ? "Too many messages just now. Please try again in a minute."
+              : res.status === 503
+                ? "Messages can’t be sent right now. Please call or WhatsApp us instead."
+                : "We couldn’t send your message. Please check the details and try again.",
+        });
+    } catch {
+      setSent({ state: "failed", text: "We couldn’t reach the server. Please check your connection and try again." });
+    }
+  };
 
   return (
     <form
@@ -38,7 +80,9 @@ export function ContactForm() {
           message: values.message.trim().length >= 10 ? undefined : "Tell us a little more (at least 10 characters).",
         };
         setErrors(next);
-        setSubmitted(Object.values(next).every((value) => !value));
+        const valid = Object.values(next).every((value) => !value);
+        setSubmitted(valid);
+        if (valid && API_URL && sent.state !== "sending") void send();
       }}
     >
       <div className={styles.cardHead}>
@@ -97,10 +141,31 @@ export function ContactForm() {
         hint="Include your order number if your message is about an order."
         onChange={(e) => set("message", e.target.value)}
       />
-      <Button type="submit" variant="primary" icon={Send}>
-        Send message
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+      />
+      {sent.state === "done" ? (
+        <Alert tone="success" title="Message sent">
+          Thanks — our support team will reply{values.email.trim() ? " by email" : ""} or call you on the number you
+          gave.
+        </Alert>
+      ) : null}
+      <Button type="submit" variant="primary" icon={Send} disabled={sent.state === "sending"}>
+        {sent.state === "sending" ? "Sending…" : "Send message"}
       </Button>
-      {submitted ? <PreLaunchNotice action="messaging" /> : null}
+      {sent.state === "failed" ? (
+        <Alert tone="error" title="Not sent">
+          {sent.text}
+        </Alert>
+      ) : null}
+      {submitted && !API_URL ? <PreLaunchNotice action="messaging" /> : null}
     </form>
   );
 }
