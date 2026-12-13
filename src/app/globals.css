@@ -370,3 +370,13 @@ body:has([data-page-banner]) > footer {
 body > main {
   flex: 1 0 auto;
 }
+
+/* Coming soon (SF-LAUNCH-01): the page covers everything, so the site's own header, footer and
+   skip link are hidden from view and from screen readers while it shows. */
+body:has([data-coming-soon]) :is([data-site-header], [data-site-footer], .skip-link) {
+  display: none;
+}
+
+body:has([data-coming-soon]) {
+  overflow: hidden;
+}

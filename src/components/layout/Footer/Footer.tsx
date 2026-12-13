@@ -8,7 +8,7 @@ import styles from "./Footer.module.css";
 export function Footer({ chrome }: { chrome: SiteChrome }) {
   const year = new Date().getFullYear();
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-site-footer>
       <div className={styles.spectrum} aria-hidden="true" />
       <div className={`container ${styles.columns}`}>
         <div className={styles.brand}>

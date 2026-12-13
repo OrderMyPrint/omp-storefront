@@ -1,0 +1,355 @@
+/* SF-LAUNCH-01 · Coming soon. Ink & Paper: a proof sheet on the press-room ink, with crop marks,
+   registration targets and a CMYK control bar, like the home page hero. */
+
+.page {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  flex-direction: column;
+  color: var(--omp-color-text-body);
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 28px),
+    radial-gradient(120% 80% at 50% 0%, #1e3a5f 0%, var(--omp-color-bg-brand) 45%, var(--omp-color-bg-inverse) 100%);
+}
+
+.stripe {
+  display: flex;
+  flex: none;
+  height: 6px;
+}
+
+.stripe span {
+  flex: 1;
+}
+
+.stripe span:nth-child(1) {
+  background: var(--omp-color-cmyk-cyan);
+}
+.stripe span:nth-child(2) {
+  background: var(--omp-color-cmyk-magenta);
+}
+.stripe span:nth-child(3) {
+  background: var(--omp-color-cmyk-yellow);
+}
+.stripe span:nth-child(4) {
+  background: #fff;
+  opacity: 0.85;
+}
+
+.stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 56px 20px 24px;
+}
+
+.sheet {
+  position: relative;
+  width: min(100%, 720px);
+  padding: 44px 48px 36px;
+  text-align: center;
+  background: var(--omp-color-bg-canvas);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 30px 60px -20px rgb(0 0 0 / 0.55),
+    0 12px 24px -12px rgb(0 0 0 / 0.4);
+  transform: rotate(-0.8deg);
+  animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Keep the type straight on the tilted sheet. */
+.sheet > * {
+  transform: rotate(0.8deg);
+}
+
+.marks {
+  position: absolute;
+  inset: -26px;
+  pointer-events: none;
+}
+
+.sheet > .marks,
+.sheet > .cmyk {
+  transform: none;
+}
+
+.crop {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgb(255 255 255 / 0.6);
+  border-style: solid;
+  border-width: 0;
+}
+
+.crop[data-corner="tl"] {
+  top: 0;
+  left: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.crop[data-corner="tr"] {
+  top: 0;
+  right: 0;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+.crop[data-corner="bl"] {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.crop[data-corner="br"] {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+/* Registration targets halfway down each side. */
+.reg {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)) center / 1.5px 26px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)) center / 26px 1.5px no-repeat;
+}
+
+.reg[data-side="left"] {
+  left: -6px;
+}
+.reg[data-side="right"] {
+  right: -6px;
+}
+
+.cmyk {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  display: flex;
+  gap: 3px;
+}
+
+.cmyk span {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.cmyk span:nth-child(1) {
+  background: var(--omp-color-cmyk-cyan);
+}
+.cmyk span:nth-child(2) {
+  background: var(--omp-color-cmyk-magenta);
+}
+.cmyk span:nth-child(3) {
+  background: var(--omp-color-cmyk-yellow);
+}
+.cmyk span:nth-child(4) {
+  background: var(--omp-color-brand-navy);
+}
+
+.logo {
+  display: block;
+  width: 132px;
+  height: auto;
+  margin: 0 auto 22px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-family: var(--omp-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--omp-color-text-accent);
+}
+
+.title {
+  margin: 0 auto 12px;
+  max-width: 18ch;
+  font-family: var(--omp-font-heading);
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--omp-color-text-primary);
+  text-wrap: balance;
+}
+
+.message {
+  margin: 0 auto 28px;
+  max-width: 46ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--omp-color-text-secondary);
+  text-wrap: pretty;
+}
+
+.timer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 auto 28px;
+  max-width: 520px;
+  border-top: 2px solid var(--omp-color-brand-navy);
+  border-bottom: 1px solid var(--omp-color-border-default);
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 4px 14px;
+}
+
+.unit + .unit {
+  border-left: 1px dashed var(--omp-color-border-strong);
+}
+
+.value {
+  font-family: var(--omp-font-heading);
+  font-size: clamp(34px, 7vw, 56px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--omp-color-text-primary);
+}
+
+.unit:nth-child(4) .value {
+  color: var(--omp-color-text-accent);
+}
+
+.label {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--omp-color-text-secondary);
+}
+
+.doneBox {
+  margin: 0 auto 28px;
+  max-width: 420px;
+  padding: 18px 20px;
+  border-radius: var(--omp-radius-md);
+  background: var(--omp-color-bg-brand-subtle);
+}
+
+.doneBox p {
+  margin: 0;
+}
+
+.enter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 22px;
+  font-family: var(--omp-font-heading);
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  border-radius: var(--omp-radius-md);
+  background: var(--omp-color-action-primary);
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 14px;
+  color: var(--omp-color-text-secondary);
+}
+
+.contact a {
+  font-weight: 600;
+  color: var(--omp-color-text-primary);
+}
+
+.hours {
+  width: 100%;
+  font-size: 13px;
+}
+
+.foot {
+  flex: none;
+  margin: 0;
+  padding: 18px 20px 24px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: rgb(255 255 255 / 0.6);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-0.8deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    padding: 40px 18px 16px;
+  }
+
+  .sheet {
+    padding: 36px 20px 26px;
+    transform: none;
+    animation-name: rise-flat;
+  }
+
+  .sheet > * {
+    transform: none;
+  }
+
+  .marks {
+    inset: -16px;
+  }
+
+  .crop {
+    width: 14px;
+    height: 14px;
+  }
+
+  .reg {
+    display: none;
+  }
+
+  .logo {
+    width: 110px;
+  }
+
+  .unit {
+    padding: 14px 2px 10px;
+  }
+
+  .label {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+}
+
+@keyframes rise-flat {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
