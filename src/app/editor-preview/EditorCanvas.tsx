@@ -18,7 +18,8 @@ import styles from "./EditorCanvas.module.css";
  * Only the admin origins below may drive the canvas; everything it renders is text.
  */
 const ALLOWED_ORIGINS = (
-  process.env.NEXT_PUBLIC_ADMIN_ORIGINS ?? "http://localhost:5173,https://omp-admin-two.vercel.app"
+  process.env.NEXT_PUBLIC_ADMIN_ORIGINS ??
+  "http://localhost:5173,https://admin.ordermyprint.in,https://omp-admin-two.vercel.app"
 )
   .split(",")
   .map((o) => o.trim())

@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 /** Admin origins allowed to frame the visual editor canvas (/editor-preview). */
-const adminOrigins = (process.env.NEXT_PUBLIC_ADMIN_ORIGINS ?? "http://localhost:5173,https://omp-admin-two.vercel.app")
+const adminOrigins = (
+  process.env.NEXT_PUBLIC_ADMIN_ORIGINS ??
+  "http://localhost:5173,https://admin.ordermyprint.in,https://omp-admin-two.vercel.app"
+)
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
