@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { CatalogueProvider } from "@/components/catalogue/CatalogueProvider";
 import { Footer } from "@/components/layout/Footer/Footer";
 import { Header } from "@/components/layout/Header/Header";
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </main>
         <Footer chrome={chrome} />
         <RevealOnScroll />
+        <Analytics />
       </body>
     </html>
   );
