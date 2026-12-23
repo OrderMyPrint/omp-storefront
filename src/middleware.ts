@@ -4,7 +4,8 @@ import { type LaunchStatus, PREVIEW_COOKIE, fetchLaunch, isLive, sha256Hex } fro
 /**
  * Until launch, every page shows the coming-soon page (the address stays the same).
  * Staff open the real site with the preview link from admin Settings → Launch (?preview=…),
- * which sets a cookie on this browser. The visual editor canvas is never blocked.
+ * which sets a cookie on this browser. The visual editor canvas and
+ * customers' private artwork upload pages (/artwork/…) are never blocked.
  */
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "") || null;
 const COMING_SOON = "/coming-soon";
@@ -59,6 +60,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: not Next's files, the API pass-through, files with an extension, or the editor canvas.
-  matcher: ["/((?!_next/|api/|editor-preview|.*\\.[a-zA-Z0-9]+$).*)"],
+  // Pages only: not Next's files, the API pass-through, files with an extension, the editor canvas
+  // or a customer's private artwork upload page (it must work before launch too).
+  matcher: ["/((?!_next/|api/|editor-preview|artwork/|.*\\.[a-zA-Z0-9]+$).*)"],
 };

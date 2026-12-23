@@ -377,6 +377,11 @@ body:has([data-coming-soon]) :is([data-site-header], [data-site-footer], .skip-l
   display: none;
 }
 
+/* A page with one job (the private artwork upload) also shows without the shop's header and footer. */
+body:has([data-focus-page]) :is([data-site-header], [data-site-footer]) {
+  display: none;
+}
+
 body:has([data-coming-soon]) {
   overflow: hidden;
 }

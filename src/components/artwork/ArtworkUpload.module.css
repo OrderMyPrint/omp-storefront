@@ -1,0 +1,144 @@
+/* SF-ART-01 · Customer artwork upload: one calm column, no shop navigation. */
+.page {
+  min-height: 100dvh;
+  background: var(--omp-color-bg-canvas);
+}
+
+.inner {
+  display: flex;
+  max-width: 760px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--omp-space-lg);
+  padding-top: var(--omp-space-xl);
+  padding-bottom: var(--omp-space-3xl);
+}
+
+.inner > a:first-child {
+  align-self: flex-start;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-xs);
+}
+
+.head p,
+.head h1 {
+  margin: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-lg);
+  padding: var(--omp-space-xl);
+  border: 1px solid var(--omp-color-border-default);
+  border-radius: var(--omp-radius-xl);
+  background: var(--omp-color-bg-surface);
+}
+
+.card h2,
+.card h3,
+.card p {
+  margin: 0;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-sm);
+  padding-top: var(--omp-space-lg);
+  border-top: 1px solid var(--omp-color-border-default);
+}
+
+.slotHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--omp-space-sm);
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--omp-color-bg-subtle);
+  color: var(--omp-color-text-primary);
+  font: 600 13px / 18px var(--omp-font-body);
+}
+
+.status[data-tone="done"] {
+  background: var(--omp-color-status-success-bg);
+  color: var(--omp-color-status-success-fg);
+}
+
+.status[data-tone="review"] {
+  background: var(--omp-color-status-info-bg);
+  color: var(--omp-color-status-info-fg);
+}
+
+.status[data-tone="change"] {
+  background: var(--omp-color-status-warning-bg);
+  color: var(--omp-color-status-warning-fg);
+}
+
+.file {
+  overflow-wrap: anywhere;
+}
+
+.message {
+  white-space: pre-line;
+}
+
+.form,
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omp-space-sm);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--omp-color-border-strong);
+  border-radius: var(--omp-radius-md);
+  background: var(--omp-color-bg-surface);
+  color: var(--omp-color-text-primary);
+  font: 400 16px / 24px var(--omp-font-body);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--omp-color-border-focus);
+  outline-offset: 2px;
+}
+
+.form progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--omp-color-action-accent);
+}
+
+.send {
+  align-self: flex-start;
+}
+
+@media (max-width: 767px) {
+  .card {
+    padding: var(--omp-space-lg) var(--omp-space-md);
+  }
+
+  .send {
+    align-self: stretch;
+  }
+}
